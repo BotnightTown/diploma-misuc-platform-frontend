@@ -6,15 +6,18 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,json,md}\""
   },
   "dependencies": {
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
     "js-cookie": "^3.0.8",
-    "lucide-react": "^1.23.0",
+    "lucide-react": "^1.27.0",
     "next": "16.2.10",
+    "prettier": "^3.9.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0"

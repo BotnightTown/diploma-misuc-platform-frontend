@@ -29,7 +29,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       closeModal: () => setIsOpen(false),
       setTab,
     }),
-    [isOpen, tab]
+    [isOpen, tab],
   );
 
   return <AuthModalContext.Provider value={value}>{children}</AuthModalContext.Provider>;

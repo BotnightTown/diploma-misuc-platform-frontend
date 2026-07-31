@@ -1,31 +1,21 @@
-export interface User {
+export interface UserType {
   id: number;
   username: string;
   email: string;
-  avatar_url: string;
   bio: string | null;
-  role: string;
-  created_at: string;
-  updated_at: string;
+  avatar_url: string;
+  role: "listener" | "moderator" | "admin";
+  created_at: Date;
+  updated_at: Date;
   is_verified: boolean;
 }
 
-export interface User {
-  id: number;
-  username: string;
-  email: string;
-  avatar_url: string;
-  bio: string | null;
-  role: string;
-  created_at: string;
-  updated_at: string;
-  is_verified: boolean;
-}
+export type PublicUser = Pick<UserType, "id" | "username" | "email" | "avatar_url">;
 
 export interface AuthContextType {
-  user: User | null;
+  user: UserType | null;
   isLoggedIn: boolean;
   isLoading: boolean;
-  login: (accessToken: string, user: User, remember: boolean) => void;
+  login: (accessToken: string, user: UserType, remember: boolean) => void;
   logout: () => Promise<void>;
 }

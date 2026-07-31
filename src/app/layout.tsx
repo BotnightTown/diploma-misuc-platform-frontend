@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope, IBM_Plex_Mono } from "next/font/google";
+import { Manrope, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { AuthModalProvider } from "@/context/AuthModalContext";
-import Header from "@/components/Header";
 import PlayerBar from "@/components/PlayerBar";
 import AuthModal from "@/components/Auth/AuthModal";
+import Sidebar from "@/components/Sidebar";
 import { AuthProvider } from "@/context/AuthContext";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-});
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -28,28 +21,37 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Кав'ярка — музична платформа",
-  description:
-    "Дипломна музична платформа: слухай, збирай плейлисти, стеж за виконавцями.",
+  title: "Harmoniq",
+  description: "Дипломна музична платформа: слухай, збирай плейлисти, стеж за виконавцями.",
+  icons: {
+    icon: [
+      {
+        url: "/diploma-logo.svg",
+        type: "image/svg+xml",
+      },
+    ],
+  },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const activeRoom = false;
   return (
     <html lang="uk">
       <body
-        className={`${fraunces.variable} ${manrope.variable} ${plexMono.variable} font-body bg-bg text-ink antialiased`}
+        className={`${manrope.variable} ${plexMono.variable} font-body bg-bg text-ink antialiased`}
       >
         <PlayerProvider>
           <AuthProvider>
             <AuthModalProvider>
-              <Header />
-              <main className="min-h-screen pb-28 pt-16">{children}</main>
-              <PlayerBar />
-              <AuthModal />
+              <main
+                className="flex-1 overflow-y-auto"
+                style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
+              >
+                <Sidebar notificationCount={0} />
+                <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
+                <PlayerBar />
+                <AuthModal />
+              </main>{" "}
             </AuthModalProvider>
           </AuthProvider>
         </PlayerProvider>

@@ -35,9 +35,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [currentTrack, isPlaying, progress],
   );
 
-  return (
-    <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>
-  );
+  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }
 
 export function usePlayer() {

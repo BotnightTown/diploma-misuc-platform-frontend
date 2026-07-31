@@ -1,40 +1,26 @@
 "use client";
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
-import {
-  apiClient,
-  HateoasResponse,
-  getAccessToken,
-  setAccessToken,
-  clearAccessToken,
-} from "@/lib/hateoas";
-import { AuthContextType, User } from "@/types/UserTypes";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { authApi } from "@/lib/api/auth";
+import { AuthContextType, UserType } from "@/types/UserTypes";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function checkSession() {
-      const token = getAccessToken();
-      if (!token) {
+      if (!authApi.hasSession()) {
         setIsLoading(false);
         return;
       }
       try {
-        const response =
-          await apiClient.get<HateoasResponse<User>>("/api/auth/me");
-        setUser(response.data.data);
+        const response = await authApi.me();
+        setUser(response.data);
       } catch (err) {
         console.error("Помилка валідації сесії:", err);
-        clearAccessToken();
+        authApi.clearSession();
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -43,34 +29,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
   }, []);
 
-  const login = (accessToken: string, userData: User, remember: boolean) => {
-    setAccessToken(accessToken, remember);
+  const login = (accessToken: string, userData: UserType, remember: boolean) => {
+    authApi.persistSession(accessToken, remember);
     setUser(userData);
   };
 
   const logout = async () => {
-    const accessToken = getAccessToken();
     try {
-      if (accessToken) {
-        // logoutSchema на бекенді вимагає access_token у body;
-        // refresh_token йде автоматично як httpOnly cookie (withCredentials: true)
-        await apiClient.post("/api/auth/logout", { access_token: accessToken });
-      }
+      await authApi.logout();
     } catch (err) {
-      // Best-effort: навіть якщо бекенд-запит впав (наприклад, токен вже
-      // протух і його все одно нема сенсу відкликати), все одно чистимо
-      // локальну сесію, щоб юзер не лишався "залогіненим" на клієнті
       console.error("Помилка при виході:", err);
     } finally {
-      clearAccessToken();
+      authApi.clearSession();
       setUser(null);
     }
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, isLoggedIn: !!user, isLoading, login, logout }}
-    >
+    <AuthContext.Provider value={{ user, isLoggedIn: !!user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
