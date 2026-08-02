@@ -19,3 +19,13 @@ export interface AuthContextType {
   login: (accessToken: string, user: UserType, remember: boolean) => void;
   logout: () => Promise<void>;
 }
+
+export interface Member {
+  id: string;
+  name: string;
+  avatar: string;
+  isHost: boolean;
+  isModerator: boolean;
+  isActive: boolean;
+  joinedAt: number;
+}

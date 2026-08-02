@@ -7,6 +7,7 @@ import PlayerBar from "@/components/PlayerBar";
 import AuthModal from "@/components/Auth/AuthModal";
 import Sidebar from "@/components/Sidebar";
 import { AuthProvider } from "@/context/AuthContext";
+import { NotificationsProvider } from "@/context/NotificationsContext";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -43,15 +44,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PlayerProvider>
           <AuthProvider>
             <AuthModalProvider>
-              <main
-                className="flex-1 overflow-y-auto"
-                style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
-              >
-                <Sidebar notificationCount={0} />
-                <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
-                <PlayerBar />
-                <AuthModal />
-              </main>{" "}
+              <NotificationsProvider>
+                <main
+                  className="flex-1 overflow-y-auto"
+                  style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
+                >
+                  <Sidebar />
+                  <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
+                  <PlayerBar />
+                  <AuthModal />
+                </main>{" "}
+              </NotificationsProvider>
             </AuthModalProvider>
           </AuthProvider>
         </PlayerProvider>

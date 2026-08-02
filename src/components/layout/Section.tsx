@@ -25,7 +25,7 @@ export default function Section({ title, subtitle, href, children }: SectionProp
           </Link>
         )}
       </div>
-      <div className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:thin]">{children}</div>
+      <div className="flex gap-5 overflow-x-auto pb-2 scrollbar-thin">{children}</div>
     </section>
   );
 }

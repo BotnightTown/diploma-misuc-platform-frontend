@@ -6,33 +6,18 @@ import { Bell, Home, Plus, Search, User, Users, Waves } from "lucide-react";
 import { Logo } from "../ui/Logo";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-
-interface SidebarProps {
-  // onNavigate: (page: Page) => void;
-  // activeRoom: Room | null;
-  notificationCount: number;
-}
+import { useNotificationsContext } from "@/context/NotificationsContext";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/browse", label: "Browse", icon: Search },
   { href: "/friends", label: "Friends", icon: Users },
   { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/profile", label: "Profile", icon: User },
+  // { href: "/profile", label: "Profile", icon: User },
 ];
 
-// const links = [
-//   { href: "/", label: "Головна", icon: Home },
-//   { href: "/artists", label: "Виконавці", icon: Search },
-//   { href: "/playlists", label: "Плейлисти", icon: Music2 },
-//   { href: "/rooms", label: "Друзі", icon: Users },
-// ];
-
-export default function Sidebar({
-  // onNavigate,
-  // activeRoom,
-  notificationCount,
-}: SidebarProps) {
+export default function Sidebar() {
+  const { unreadCount: notificationCount } = useNotificationsContext();
   const pathname = usePathname();
   const { openModal } = useAuthModal();
   const { user, isLoggedIn, isLoading } = useAuth();
