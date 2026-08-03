@@ -13,6 +13,7 @@ interface NotificationsContextType {
   markRead: (id: string) => void;
   unreadCount: number;
   visible: AppNotification[];
+  timeAgo: (minutes: number) => string;
 }
 
 const NotificationsContext = createContext<NotificationsContextType | null>(null);
@@ -29,6 +30,13 @@ export const NotificationsProvider = ({ children }: { children: React.ReactNode 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const visible = filter === "unread" ? notifications.filter((n) => !n.read) : notifications;
 
+  function timeAgo(minutes: number): string {
+    if (minutes < 1) return "just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    const h = Math.floor(minutes / 60);
+    return `${h}h ago`;
+  }
+
   return (
     <NotificationsContext.Provider
       value={{
@@ -40,6 +48,7 @@ export const NotificationsProvider = ({ children }: { children: React.ReactNode 
         markRead,
         unreadCount,
         visible,
+        timeAgo,
       }}
     >
       {children}

@@ -152,7 +152,7 @@ export default function Sidebar() {
           </div>
         ) : isLoggedIn && user ? (
           <Link
-            href={`/users/${user?.id}`}
+            href={`/profile/${user?.id}`}
             className="flex items-center gap-3 transition-all hover:opacity-80 group"
           >
             <div className="relative shrink-0">

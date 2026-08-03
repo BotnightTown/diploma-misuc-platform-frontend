@@ -70,7 +70,7 @@ export default function HomePage() {
             Friends Listening Now
           </h2>
           <button
-            className="text-xs flex items-center gap-1 hover:text-white transition-colors"
+            className="text-xs flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
             style={{ color: "var(--muted-foreground)" }}
           >
             See all <ArrowRight size={11} />
@@ -81,7 +81,7 @@ export default function HomePage() {
             <button
               key={member.id}
               // onClick={() => onJoinRoom(room)}
-              className="flex items-center gap-3 p-3 rounded-xl text-left transition-all duration-200 hover:scale-[1.02] group"
+              className="flex items-center gap-3 p-3 rounded-xl text-left transition-all duration-200 hover:scale-[1.02] group cursor-pointer"
               style={{ background: "var(--card)", border: "1px solid var(--border)" }}
             >
               <div className="relative shrink-0">
