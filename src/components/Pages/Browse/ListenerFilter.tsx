@@ -1,7 +1,7 @@
 "use client";
 
+import RoomCard from "@/components/cards/RoomCard";
 import { useSearch } from "@/context/SearchContext";
-import RoomCard from "../RoomCard";
 
 const ListenerFilter = () => {
   const { minListeners, setMinListeners, filteredRooms, setQuery, setGenre } = useSearch();

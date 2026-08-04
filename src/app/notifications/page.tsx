@@ -1,7 +1,7 @@
 "use client";
 
-import NotificationCard from "@/components/Notifications/NotificationCard";
-import NotificationsFilter from "@/components/Notifications/NotificationsFilter";
+import NotificationCard from "@/components/Pages/Notifications/NotificationCard";
+import NotificationsFilter from "@/components/Pages/Notifications/NotificationsFilter";
 import { useNotificationsContext } from "@/context/NotificationsContext";
 import { Bell, Check } from "lucide-react";
 
@@ -56,7 +56,12 @@ const NotificationsPage = () => {
           </div>
         ) : (
           visible.map((data) => {
-            return <NotificationCard key={data.id} {...data} />;
+            return (
+              <NotificationCard
+                key={data.id}
+                {...data}
+              />
+            );
           })
         )}
       </div>

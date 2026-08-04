@@ -1,9 +1,9 @@
 "use client";
 
-import CategoryTabs from "@/components/Friends/CategoryTabs";
-import FriendsHeader from "@/components/Friends/FriendsHeader";
-import FriendsTabs from "@/components/Friends/FriendsTabs";
-import SearchBar from "@/components/Friends/SearchBar";
+import CategoryTabs from "@/components/Pages/Friends/CategoryTabs";
+import FriendsHeader from "@/components/Pages/Friends/FriendsHeader";
+import FriendsTabs from "@/components/Pages/Friends/FriendsTabs";
+import SearchBar from "@/components/Pages/Friends/SearchBar";
 import { FriendProvider } from "@/context/FriendsContext";
 
 const FriendsPage = () => {

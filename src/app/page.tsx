@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import { MEMBERS, ROOMS } from "../../mock/src/data/mockData";
 import Equalizer from "../../mock/src/components/Equalizer";
-import RoomCard from "@/components/RoomCard";
 import { useState } from "react";
 import LiveBadge from "@/components/media/LiveBadge";
+import RoomCard from "@/components/cards/RoomCard";
 
 const FRIEND_ACTIVITIES = [
   { member: MEMBERS[1], room: ROOMS[1] },

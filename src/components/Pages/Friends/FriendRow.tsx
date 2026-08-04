@@ -1,6 +1,6 @@
+import Equalizer from "@/components/media/Equalizer";
 import { Room } from "@/context/FriendsContext";
 import { ArrowRight, Headphones, MessageCircle } from "lucide-react";
-import Equalizer from "../media/Equalizer";
 
 interface FriendRowProps {
   friend: any;

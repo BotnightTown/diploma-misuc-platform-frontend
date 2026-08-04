@@ -1,7 +1,7 @@
-import CategoryTabs from "@/components/Browse/CategoryTabs";
-import GenreChips from "@/components/Browse/GenreChips";
-import ListenerFilter from "@/components/Browse/ListenerFilter";
-import SearchBar from "@/components/Browse/SearchBar";
+import CategoryTabs from "@/components/Pages/Browse/CategoryTabs";
+import GenreChips from "@/components/Pages/Browse/GenreChips";
+import ListenerFilter from "@/components/Pages/Browse/ListenerFilter";
+import SearchBar from "@/components/Pages/Browse/SearchBar";
 import { SearchProvider } from "@/context/SearchContext";
 
 const BrowsePage = () => {

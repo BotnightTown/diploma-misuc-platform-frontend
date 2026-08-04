@@ -1,5 +1,5 @@
 import { Music, Radio, Users } from "lucide-react";
-import { ROOMS } from "../../../mock/src/data/mockData";
+import { ROOMS } from "../../../../mock/src/data/mockData";
 
 const HostedRooms = () => {
   return (

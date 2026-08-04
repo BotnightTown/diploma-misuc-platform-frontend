@@ -83,7 +83,8 @@ export default function Sidebar() {
           </div>
         </div>
 
-        <button
+        <Link
+          href={"/create-room"}
           className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all w-full text-left cursor-pointer"
           style={{ color: "var(--sidebar-foreground)" }}
         >
@@ -92,7 +93,7 @@ export default function Sidebar() {
             className="shrink-0"
           />
           <span>Create Room</span>
-        </button>
+        </Link>
       </nav>
 
       {/* Active room pill */}

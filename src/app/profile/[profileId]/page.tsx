@@ -1,10 +1,10 @@
-import Badges from "@/components/Profile/Badges";
-import HostedRooms from "@/components/Profile/HostedRooms";
-import ListeningActivity from "@/components/Profile/ListeningActivity";
-import ProfileHero from "@/components/Profile/ProfileHero";
-import Reputation from "@/components/Profile/Reputation";
-import TopArtist from "@/components/Profile/TopArtist";
-import UpcomingEvents from "@/components/Profile/UpcomingEvents";
+import Badges from "@/components/Pages/Profile/Badges";
+import HostedRooms from "@/components/Pages/Profile/HostedRooms";
+import ListeningActivity from "@/components/Pages/Profile/ListeningActivity";
+import ProfileHero from "@/components/Pages/Profile/ProfileHero";
+import Reputation from "@/components/Pages/Profile/Reputation";
+import TopArtist from "@/components/Pages/Profile/TopArtist";
+import UpcomingEvents from "@/components/Pages/Profile/UpcomingEvents";
 
 const ProfilePage = () => {
   return (

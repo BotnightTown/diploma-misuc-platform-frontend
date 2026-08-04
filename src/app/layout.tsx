@@ -3,11 +3,12 @@ import { Manrope, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { AuthModalProvider } from "@/context/AuthModalContext";
-import PlayerBar from "@/components/PlayerBar";
 import AuthModal from "@/components/Auth/AuthModal";
-import Sidebar from "@/components/Sidebar";
 import { AuthProvider } from "@/context/AuthContext";
 import { NotificationsProvider } from "@/context/NotificationsContext";
+import Sidebar from "@/components/layout/Sidebar";
+import PlayerBar from "@/components/layout/PlayerBar";
+import { CreateRoomProvider } from "@/context/CreateRoomContext";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -45,15 +46,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <AuthModalProvider>
               <NotificationsProvider>
-                <main
-                  className="flex-1 overflow-y-auto"
-                  style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
-                >
-                  <Sidebar />
-                  <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
-                  <PlayerBar />
-                  <AuthModal />
-                </main>{" "}
+                <CreateRoomProvider>
+                  <main
+                    className="flex-1 overflow-y-auto"
+                    style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
+                  >
+                    <Sidebar />
+                    <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
+                    <PlayerBar />
+                    <AuthModal />
+                  </main>{" "}
+                </CreateRoomProvider>
               </NotificationsProvider>
             </AuthModalProvider>
           </AuthProvider>
