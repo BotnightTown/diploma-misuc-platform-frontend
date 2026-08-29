@@ -3,12 +3,14 @@ import { Manrope, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { AuthModalProvider } from "@/context/AuthModalContext";
-import AuthModal from "@/components/Auth/AuthModal";
+import AuthModal from "@/components/auth/AuthModal";
 import { AuthProvider } from "@/context/AuthContext";
 import { NotificationsProvider } from "@/context/NotificationsContext";
 import Sidebar from "@/components/layout/Sidebar";
 import PlayerBar from "@/components/layout/PlayerBar";
 import { CreateRoomProvider } from "@/context/CreateRoomContext";
+import { RoomProvider } from "@/context/RoomContext";
+import { ROOMS } from "@/data/mockData";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -36,7 +38,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const activeRoom = false;
   return (
     <html lang="uk">
       <body
@@ -46,17 +47,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <AuthModalProvider>
               <NotificationsProvider>
-                <CreateRoomProvider>
-                  <main
-                    className="flex-1 overflow-y-auto"
-                    style={{ minHeight: "100vh", paddingBottom: activeRoom ? "80px" : "0" }}
-                  >
-                    <Sidebar />
-                    <main className="min-h-screen pb-28 pt-16 md:ml-60 md:pt-0">{children}</main>
-                    <PlayerBar />
-                    <AuthModal />
-                  </main>{" "}
-                </CreateRoomProvider>
+                <RoomProvider>
+                  <CreateRoomProvider>
+                    <div className="min-h-screen flex flex-col overflow-hidden">
+                      <div className="flex-1 flex min-h-0">
+                        <Sidebar />
+                        <main className="flex-1 min-h-0 overflow-hidden md:ml-60">{children}</main>
+                      </div>
+
+                      <div className="fixed bottom-0 left-0 right-0 z-50 md:ml-60">
+                        <PlayerBar
+                          room={ROOMS[0]}
+                          isPlaying={false}
+                        />
+                      </div>
+
+                      <AuthModal />
+                    </div>
+                  </CreateRoomProvider>
+                </RoomProvider>
               </NotificationsProvider>
             </AuthModalProvider>
           </AuthProvider>

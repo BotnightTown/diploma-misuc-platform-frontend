@@ -30,7 +30,7 @@ const RoomName = () => {
             setNameError("");
           }}
           placeholder="e.g. Synthwave Sunset, Late Night Jazz…"
-          className="flex-1 bg-transparent text-sm text-white outline-none placeholder-muted"
+          className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-[#7C7C87]"
         />
         <span
           className="text-xs shrink-0"

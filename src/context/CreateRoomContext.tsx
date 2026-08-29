@@ -1,7 +1,19 @@
 "use client";
 
-import { CoverGradientType } from "@/types/RoomTypes";
+import { apiClient } from "@/lib/api/client";
 import { createContext, useContext, useState } from "react";
+import { useAuthContext } from "./AuthContext";
+import { useProfile } from "@/hooks/useProfile";
+import { UserType } from "@/types/UserTypes";
+import { useFriends } from "@/hooks/useFriends";
+import { useRouter } from "next/navigation";
+
+export type CoverGradientType = {
+  id: string;
+  label: string;
+  value: string;
+  accent: string;
+};
 
 interface CreateRoomContextType {
   step: 1 | 2 | 3;
@@ -22,8 +34,32 @@ interface CreateRoomContextType {
   setNameError: (nameError: string) => void;
   toggleGenre: (g: string) => void;
   genres: string[];
+  filteredFriends: UserType[];
   canProceedStep1: boolean;
+  canProceedStep2: boolean;
+  queuePerm: QueuePerm;
+  setQueuePerm: (queuePerm: QueuePerm) => void;
+  skipMode: SkipMode;
+  setSkipMode: (skipMode: SkipMode) => void;
+  voteThreshold: number;
+  setVoteThreshold: (voteThreshold: number) => void;
+  maxListeners: number | null;
+  setMaxListeners: (maxListeners: number | null) => void;
+  allowChat: boolean;
+  setAllowChat: (allowChat: boolean) => void;
+  inviteQuery: string;
+  setInviteQuery: (inviteQuery: string) => void;
+  invitedFriends: string[];
+  setInvitedFriends: (invitedFriends: string[]) => void;
+  toggleInvite: (id: string) => void;
+  creating: boolean;
+  handleCreate: () => void;
+  customCoverFile: File | null;
+  setCustomCoverFile: (file: File | null) => void;
 }
+
+type QueuePerm = "everyone" | "friends" | "moderators" | "host";
+type SkipMode = "vote" | "host" | "auto";
 
 const CreateRoomContext = createContext<CreateRoomContextType | null>(null);
 
@@ -104,6 +140,18 @@ export const CreateRoomProvider = ({ children }: { children: React.ReactNode }) 
   const [description, setDescription] = useState<string>("");
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [nameError, setNameError] = useState<string>("");
+  const [queuePerm, setQueuePerm] = useState<QueuePerm>("everyone");
+  const [skipMode, setSkipMode] = useState<SkipMode>("vote");
+  const [voteThreshold, setVoteThreshold] = useState<number>(60);
+  const [maxListeners, setMaxListeners] = useState<number | null>(null);
+  const [allowChat, setAllowChat] = useState<boolean>(true);
+  const [inviteQuery, setInviteQuery] = useState<string>("");
+  const [invitedFriends, setInvitedFriends] = useState<string[]>([]);
+  const [creating, setCreating] = useState(false);
+  const [customCoverFile, setCustomCoverFile] = useState<File | null>(null);
+  const { user } = useAuthContext();
+  const { friends } = useFriends(user?.id!);
+  const router = useRouter();
 
   const currentAccent = selectedCover.accent;
 
@@ -114,6 +162,48 @@ export const CreateRoomProvider = ({ children }: { children: React.ReactNode }) 
   };
 
   const canProceedStep1 = name.trim().length >= 2 && selectedGenres.length > 0;
+  const canProceedStep2 = true;
+
+  const filteredFriends = friends.filter(
+    (f) => !inviteQuery || f.username.toLowerCase().includes(inviteQuery.toLowerCase()),
+  );
+
+  const toggleInvite = (id: string) => {
+    setInvitedFriends((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const handleCreate = async () => {
+    if (!name.trim()) {
+      setNameError("Room name is required");
+      return;
+    }
+    setCreating(true);
+
+    const formData = new FormData();
+    formData.append("title", name); // бекенд очікує "title", не "name"
+    formData.append("description", description);
+    formData.append("genres", JSON.stringify(selectedGenres));
+    formData.append("is_public", String(isPublic));
+    formData.append("max_participants", String(maxListeners ?? 100));
+    formData.append("queue_permission", queuePerm);
+    formData.append("skip_mode", skipMode);
+    formData.append("vote_threshold", String(voteThreshold));
+    formData.append("allow_chat", String(allowChat));
+
+    if (customCoverFile) {
+      formData.append("cover", customCoverFile);
+    }
+    // якщо файл не вибраний — cover_url лишається дефолтним на бекенді;
+    // preset-градієнти (COVER_GRADIENTS) не зберігаються в БД, це суто фронтенд-прев'ю
+
+    const response = await apiClient.post("/api/rooms", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    const roomId = response.data.data.id; // структура HateoasResponse: { data: { id, ... }, _links: [...] }
+    router.push(`/room/${roomId}`);
+    setCreating(false);
+  };
   return (
     <CreateRoomContext.Provider
       value={{
@@ -135,7 +225,28 @@ export const CreateRoomProvider = ({ children }: { children: React.ReactNode }) 
         setNameError,
         toggleGenre,
         genres: GENRES,
+        filteredFriends,
         canProceedStep1,
+        canProceedStep2,
+        queuePerm,
+        setQueuePerm,
+        skipMode,
+        setSkipMode,
+        voteThreshold,
+        setVoteThreshold,
+        maxListeners,
+        setMaxListeners,
+        allowChat,
+        setAllowChat,
+        inviteQuery,
+        setInviteQuery,
+        invitedFriends,
+        setInvitedFriends,
+        toggleInvite,
+        creating,
+        handleCreate,
+        customCoverFile,
+        setCustomCoverFile,
       }}
     >
       {children}

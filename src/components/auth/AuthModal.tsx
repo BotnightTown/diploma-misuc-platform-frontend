@@ -4,14 +4,14 @@ import { SyntheticEvent, useEffect, useState, MouseEvent } from "react";
 import { isAxiosError } from "axios";
 import { X, Eye, EyeOff, Waves } from "lucide-react";
 import { useAuthModal } from "@/context/AuthModalContext";
-import { useAuth } from "@/context/AuthContext";
 import { authApi } from "@/lib/api/auth";
-import Field from "../Auth/Field";
-import TextareaField from "../Auth/TextareaField";
+import { useAuthContext } from "@/context/AuthContext";
+import Field from "./Field";
+import TextareaField from "./TextareaField";
 
 export default function AuthModal() {
   const { isOpen, tab, setTab, closeModal } = useAuthModal();
-  const { login } = useAuth();
+  const { login } = useAuthContext();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -189,7 +189,7 @@ export default function AuthModal() {
                 placeholder="Введіть пароль"
                 required
                 minLength={8}
-                className="w-full rounded-xl border bg-black/20 px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-neutral-500 border-[var(--sidebar-border)] focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                className="w-full rounded-xl border bg-black/20 px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-neutral-500 border-(--sidebar-border) focus:border-(--primary) focus:outline-none focus:ring-1 focus:ring-(--primary) transition-all"
               />
               <button
                 type="button"

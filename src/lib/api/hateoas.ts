@@ -9,9 +9,17 @@ export interface HateoasLink {
   method: HttpMethod;
 }
 
+export interface MetaLinks {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages?: number;
+}
+
 export interface HateoasResponse<T> {
   data: T;
   _links: HateoasLink[];
+  meta?: MetaLinks;
 }
 
 export function findLink(links: HateoasLink[] | undefined, rel: string) {

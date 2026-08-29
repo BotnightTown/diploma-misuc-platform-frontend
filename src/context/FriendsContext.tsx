@@ -1,7 +1,7 @@
 "use client";
 
+import { MEMBERS, ROOMS } from "@/data/mockData";
 import { createContext, useContext, useState } from "react";
-import { MEMBERS, ROOMS } from "../../mock/src/data/mockData";
 
 // Отримуємо типи з ваших мокових даних (або імпортуйте ваші інтерфейси Member / Room)
 export type Member = (typeof MEMBERS)[number];

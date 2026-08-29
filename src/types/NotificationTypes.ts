@@ -1,11 +1,18 @@
 import { Member } from "./UserTypes";
 
-export type AppNotification = {
+export interface AppNotification {
   id: string;
-  type: "room_invite" | "friend_request" | "mention" | "reaction" | "new_follower";
-  fromUser: Member;
+  type:
+    | "friend_joined"
+    | "room_invite"
+    | "liked_track"
+    | "new_follower"
+    | "friend_request"
+    | "mention"
+    | "reaction";
+  fromUser: { name: string; avatar: string };
   content: string;
+  roomName?: string;
   minutesAgo: number;
   read: boolean;
-  roomName?: string;
-};
+}

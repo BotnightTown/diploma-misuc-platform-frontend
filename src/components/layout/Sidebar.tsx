@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuthModal } from "@/context/AuthModalContext";
-import { useAuth } from "@/context/AuthContext";
-import { Bell, Home, Plus, Search, User, Users, Waves } from "lucide-react";
+import { useAuthContext } from "@/context/AuthContext";
+import { Bell, Home, Library, ListMusic, Plus, Search, User, Users, Waves } from "lucide-react";
 import { Logo } from "../ui/Logo";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -11,16 +11,17 @@ import { useNotificationsContext } from "@/context/NotificationsContext";
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/browse", label: "Browse", icon: Search },
+  { href: "/library", label: "Library", icon: Library },
   { href: "/friends", label: "Friends", icon: Users },
   { href: "/notifications", label: "Notifications", icon: Bell },
-  // { href: "/profile", label: "Profile", icon: User },
+  // { href: "/playlists", label: "Playlists", icon: ListMusic },
 ];
 
 export default function Sidebar() {
   const { unreadCount: notificationCount } = useNotificationsContext();
   const pathname = usePathname();
   const { openModal } = useAuthModal();
-  const { user, isLoggedIn, isLoading } = useAuth();
+  const { user, isLoggedIn, isLoading } = useAuthContext();
   return (
     <aside className="fixed left-0 top-0 bottom-0 w-60 flex flex-col z-30 bg-(--sidebar) border-r border-(--sidebar-border)">
       {/* Logo */}
@@ -95,52 +96,6 @@ export default function Sidebar() {
           <span>Create Room</span>
         </Link>
       </nav>
-
-      {/* Active room pill */}
-      {/* {activeRoom && (
-        <button
-          onClick={() => onNavigate("room")}
-          className="mx-3 mb-3 p-3 rounded-xl text-left transition-all duration-200 hover:opacity-90 glow-live"
-          style={{
-            background: `linear-gradient(135deg, rgba(124,92,255,0.2), var(--card))`,
-            border: "1px solid rgba(124,92,255,0.3)",
-          }}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <Radio
-              size={12}
-              style={{ color: "#22C55E" }}
-            />
-            <span
-              className="text-[10px] font-semibold tracking-wide"
-              style={{ color: "#22C55E" }}
-            >
-              NOW LISTENING
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <img
-              src={activeRoom.currentSong.coverUrl}
-              alt=""
-              className="w-8 h-8 rounded-lg object-cover shrink-0"
-            />
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">
-                {activeRoom.currentSong.title}
-              </div>
-              <div
-                className="text-[10px] truncate"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                {activeRoom.currentSong.artist}
-              </div>
-            </div>
-            <div className="ml-auto shrink-0">
-              <Equalizer color="#7C5CFF" />
-            </div>
-          </div>
-        </button>
-      )} */}
 
       <div className="p-4 border-t border-(--sidebar-border)">
         {isLoading ? (

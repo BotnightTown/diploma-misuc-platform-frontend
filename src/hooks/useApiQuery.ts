@@ -10,6 +10,7 @@ export function useApiQuery<T>(
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(Boolean(key));
+
   const reload = useCallback(async () => {
     if (key === undefined) return;
     setIsLoading(true);
@@ -25,7 +26,13 @@ export function useApiQuery<T>(
   }, [key, query, errorMessage]);
 
   useEffect(() => {
+    if (key === undefined) {
+      setIsLoading(false);
+      return;
+    }
+
     let isActive = true;
+    setIsLoading(true);
     void query()
       .then((result) => isActive && setData(result))
       .catch((cause) => {
@@ -34,9 +41,11 @@ export function useApiQuery<T>(
         setError(errorMessage);
       })
       .finally(() => isActive && setIsLoading(false));
+
     return () => {
       isActive = false;
     };
   }, [key]);
+
   return { data, error, isLoading, reload };
 }

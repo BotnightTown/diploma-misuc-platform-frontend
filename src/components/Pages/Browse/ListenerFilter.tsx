@@ -1,10 +1,11 @@
 "use client";
 
-import RoomCard from "@/components/cards/RoomCard";
 import { useSearch } from "@/context/SearchContext";
+import RoomCard from "./RoomCard";
+import EmptyState from "./EmptyState";
 
 const ListenerFilter = () => {
-  const { minListeners, setMinListeners, filteredRooms, setQuery, setGenre } = useSearch();
+  const { minListeners, setMinListeners, filteredRooms, setQuery, setGenre, query } = useSearch();
   return (
     <>
       <div
@@ -38,36 +39,16 @@ const ListenerFilter = () => {
         </div>
       </div>
 
-      {filteredRooms.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {filteredRooms.length === 0 ? (
+        <EmptyState query={query} />
+      ) : (
+        <div className="flex flex-col gap-3">
           {filteredRooms.map((room) => (
             <RoomCard
               key={room.id}
               room={room}
-              // onJoin={onJoinRoom}
-              featured
             />
           ))}
-        </div>
-      ) : (
-        <div
-          className="py-24 flex flex-col items-center gap-4"
-          style={{ color: "var(--muted-foreground)" }}
-        >
-          <div className="text-5xl">🔍</div>
-          <p className="text-base font-semibold">No rooms match your filters</p>
-          <p className="text-sm">Try broadening your search or changing the genre</p>
-          <button
-            onClick={() => {
-              setQuery("");
-              setGenre("All");
-              setMinListeners(0);
-            }}
-            className="px-4 py-2 rounded-xl text-sm font-semibold text-white mt-2"
-            style={{ background: "var(--primary)" }}
-          >
-            Clear filters
-          </button>
         </div>
       )}
     </>

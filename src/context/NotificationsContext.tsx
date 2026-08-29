@@ -1,8 +1,8 @@
 "use client";
 
+import { NOTIFICATIONS } from "@/data/mockData";
 import { AppNotification } from "@/types/NotificationTypes";
 import { createContext, useContext, useState } from "react";
-import { NOTIFICATIONS } from "../../mock/src/data/mockData";
 
 interface NotificationsContextType {
   notifications: AppNotification[];

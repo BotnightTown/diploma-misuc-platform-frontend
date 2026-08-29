@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import { Globe, Sparkles, TrendingUp, Users, LucideIcon } from "lucide-react";
-import { ROOMS } from "../../mock/src/data/mockData";
+import { ROOMS, ROOMS_LIST } from "@/data/mockData";
 
 export type Room = (typeof ROOMS)[number];
 
@@ -57,16 +57,13 @@ export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
   const [genre, setGenre] = useState<Genre>("All");
   const [minListeners, setMinListeners] = useState<number>(0);
 
-  const filteredRooms = ROOMS.filter((r) => {
-    const matchQuery =
-      !query ||
-      r.name.toLowerCase().includes(query.toLowerCase()) ||
-      r.currentSong.artist.toLowerCase().includes(query.toLowerCase());
-    const matchGenre = genre === "All" || r.genre.toLowerCase() === genre.toLowerCase();
-    const matchListeners = r.listeners >= minListeners;
-
-    return matchQuery && matchGenre && matchListeners;
-  });
+  const filteredRooms = query.trim()
+    ? ROOMS_LIST.filter(
+        (r) =>
+          r.title.toLowerCase().includes(query.toLowerCase()) ||
+          r.description.toLowerCase().includes(query.toLowerCase()),
+      )
+    : ROOMS_LIST;
 
   const resetFilters = () => {
     setQuery("");
