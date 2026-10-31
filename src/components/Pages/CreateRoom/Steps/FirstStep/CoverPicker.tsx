@@ -1,17 +1,36 @@
 "use client";
 import { useCreateRoomContext } from "@/context/CreateRoomContext";
 import Label from "../Label";
-import { Check, Image } from "lucide-react";
+import { Check, Image as ImageIcon } from "lucide-react";
 
 const CoverPicker = () => {
-  const { coverGradients, selectedCover, setSelectedCover, customCoverFile, setCustomCoverFile } =
-    useCreateRoomContext();
+  const {
+    coverGradients,
+    selectedCover,
+    setSelectedCover,
+    customCoverFile,
+    setCustomCoverFile,
+    setCustomCoverPreview,
+    coverError,
+    setCoverError,
+  } = useCreateRoomContext();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setCustomCoverFile(file);
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setCoverError("Cover image must be JPEG, PNG, or WebP");
+      e.currentTarget.value = "";
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setCoverError("Cover image must be 5 MB or smaller");
+      e.currentTarget.value = "";
+      return;
+    }
+    setCoverError("");
+    setCustomCoverPreview(URL.createObjectURL(file));
+    setCustomCoverFile(file);
   };
 
   return (
@@ -24,6 +43,8 @@ const CoverPicker = () => {
             onClick={() => {
               setSelectedCover(g);
               setCustomCoverFile(null);
+              setCustomCoverPreview(null);
+              setCoverError("");
             }}
             className="relative aspect-square rounded-xl overflow-hidden transition-all hover:scale-105 cursor-pointer duration-300"
             style={{
@@ -58,15 +79,23 @@ const CoverPicker = () => {
           display: "flex",
         }}
       >
-        <Image size={13} />
-        {customCoverFile ? customCoverFile.name : "Upload custom image"}
+        <ImageIcon size={13} />
+        {customCoverFile ? customCoverFile.name : "Upload custom image (JPEG, PNG, WebP; max 5 MB)"}
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           onChange={handleFileChange}
         />
       </label>
+      {coverError && (
+        <p
+          className="mt-2 text-xs text-red-400"
+          role="alert"
+        >
+          {coverError}
+        </p>
+      )}
     </section>
   );
 };

@@ -14,7 +14,7 @@ export interface CategoryItem {
 
 export const CATEGORIES: CategoryItem[] = [
   { label: "Trending", icon: TrendingUp, color: "#F59E0B" },
-  { label: "New Rooms", icon: Sparkles, color: "#7C5CFF" },
+  { label: "New Rooms", icon: Sparkles, color: "#21CDC3" },
   { label: "Most Active", icon: Users, color: "#22C55E" },
   { label: "Global", icon: Globe, color: "#FF4D8D" },
 ];

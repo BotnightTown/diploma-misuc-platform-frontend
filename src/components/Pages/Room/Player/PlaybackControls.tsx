@@ -21,8 +21,8 @@ const PlaybackControls = () => {
         // onClick={onTogglePlay}
         className="w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
         style={{
-          background: "linear-gradient(135deg, #7C5CFF, #FF4D8D)",
-          boxShadow: "0 0 30px rgba(124,92,255,0.45)",
+          background: "linear-gradient(135deg, #45C270, #21CDC3)",
+          boxShadow: "0 0 30px rgba(33,205,195,0.45)",
         }}
       >
         {isPlaying ? (

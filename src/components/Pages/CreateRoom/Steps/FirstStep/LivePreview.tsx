@@ -1,33 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
 import { useCreateRoomContext } from "@/context/CreateRoomContext";
 import Label from "../Label";
-import { Globe, Lock } from "lucide-react";
 
 const LivePreview = () => {
-  const {
-    selectedCover,
-    isPublic,
-    name,
-    description,
-    selectedGenres,
-    currentAccent,
-    customCoverFile,
-  } = useCreateRoomContext();
-
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!customCoverFile) {
-      setPreviewUrl(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(customCoverFile);
-    setPreviewUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [customCoverFile]);
+  const { selectedCover, name, description, selectedGenres, currentAccent, customCoverPreview } =
+    useCreateRoomContext();
 
   return (
     <section>
@@ -39,8 +16,8 @@ const LivePreview = () => {
         <div
           className="h-28 relative bg-cover bg-center"
           style={
-            previewUrl
-              ? { backgroundImage: `url(${previewUrl})` }
+            customCoverPreview
+              ? { backgroundImage: `url(${customCoverPreview})` }
               : { background: selectedCover.value }
           }
         >
@@ -65,17 +42,6 @@ const LivePreview = () => {
               />
               LIVE
             </div>
-            {isPublic ? (
-              <Globe
-                size={12}
-                className="text-white/60"
-              />
-            ) : (
-              <Lock
-                size={12}
-                className="text-white/60"
-              />
-            )}
           </div>
         </div>
         <div

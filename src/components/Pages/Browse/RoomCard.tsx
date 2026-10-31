@@ -114,7 +114,7 @@ const RoomCard = ({ room }: { room: Room }) => {
               className="h-full rounded-full transition-all"
               style={{
                 width: `${pct}%`,
-                background: pct >= 90 ? "#EF4444" : pct >= 70 ? "#F59E0B" : "#7C5CFF",
+                background: pct >= 90 ? "#EF4444" : pct >= 70 ? "#F59E0B" : "#21CDC3",
               }}
             />
           </div>

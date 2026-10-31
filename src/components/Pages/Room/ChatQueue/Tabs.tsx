@@ -18,7 +18,7 @@ const Tabs = () => {
           onClick={() => setActiveTab(id)}
           className="flex items-center gap-2 px-6 py-4 text-sm font-semibold transition-all relative cursor-pointer"
           style={{
-            color: activeTab === id ? "#A89AFF" : "var(--muted-foreground)",
+            color: activeTab === id ? "#21CDC3" : "var(--muted-foreground)",
           }}
         >
           <Icon size={15} />

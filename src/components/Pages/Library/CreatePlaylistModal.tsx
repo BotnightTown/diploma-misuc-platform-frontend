@@ -102,7 +102,7 @@ export default function CreatePlaylistModal({ open, onClose, onCreate }: CreateP
             {isPublic ? (
               <Globe
                 size={15}
-                style={{ color: "#A89AFF" }}
+                style={{ color: "#21CDC3" }}
               />
             ) : (
               <Lock

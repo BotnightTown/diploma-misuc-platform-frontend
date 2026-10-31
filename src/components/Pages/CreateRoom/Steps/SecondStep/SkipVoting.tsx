@@ -34,7 +34,7 @@ const SkipVoting = () => {
               val: "auto",
               label: "Auto Skip",
               icon: Shuffle,
-              desc: "Skip after song ends",
+              desc: "Advance when a song ends",
             },
           ] as const
         ).map(({ val, label, icon: Icon, desc }) => (
@@ -80,7 +80,7 @@ const SkipVoting = () => {
           }}
         >
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-medium text-white">Vote threshold</span>
+            <span className="text-sm font-medium text-white">% of active participants</span>
             <span
               className="text-sm font-bold"
               style={{ color: currentAccent }}

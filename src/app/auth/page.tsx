@@ -1,38 +1,35 @@
 "use client";
 
-import { SyntheticEvent, useEffect, useState, MouseEvent } from "react";
-import { isAxiosError } from "axios";
-import { X, Eye, EyeOff, Waves } from "lucide-react";
-import { useAuthModal } from "@/context/AuthModalContext";
+import { SyntheticEvent, use, useEffect, useState } from "react";
+import { Eye, EyeOff, Waves } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { authApi } from "@/lib/api/auth";
+import { getApiErrorMessage } from "@/lib/api/errors";
 import { useAuthContext } from "@/context/AuthContext";
-import Field from "./Field";
-import TextareaField from "./TextareaField";
+import Field from "@/components/auth/Field";
+import TextareaField from "@/components/auth/TextareaField";
 
-export default function AuthModal() {
-  const { isOpen, tab, setTab, closeModal } = useAuthModal();
-  const { login } = useAuthContext();
+type AuthRouteProps = {
+  searchParams: Promise<{
+    tab?: string | string[];
+  }>;
+};
+
+export default function AuthPage({ searchParams }: AuthRouteProps) {
+  const params = use(searchParams);
+  const initialTab = params.tab === "register" ? "register" : "login";
+  const router = useRouter();
+  const { login, isLoggedIn } = useAuthContext();
+  const [tab, setTab] = useState(initialTab);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [mouseDownTarget, setMouseDownTarget] = useState<EventTarget | null>(null);
-
   useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") closeModal();
+    if (isLoggedIn) {
+      router.replace("/");
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closeModal]);
-
-  if (!isOpen) return null;
-
-  const handleOverlayMouseUp = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget && mouseDownTarget === e.currentTarget) {
-      closeModal();
-    }
-  };
+  }, [isLoggedIn, router]);
 
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -75,7 +72,7 @@ export default function AuthModal() {
           remember,
         });
         login(result.access_token, result.data, remember);
-        closeModal();
+        router.replace("/");
       } else {
         await authApi.register({
           username: form.get("username"),
@@ -86,21 +83,14 @@ export default function AuthModal() {
         setTab("login");
       }
     } catch (err: unknown) {
-      const serverDetail = isAxiosError<{ detail?: string }>(err)
-        ? err.response?.data?.detail
-        : undefined;
-      setError(serverDetail || "Помилка з'єднання з сервером");
+      setError(getApiErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
-      onMouseDown={(e) => setMouseDownTarget(e.target)}
-      onMouseUp={handleOverlayMouseUp}
-    >
+    <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
       <div
         className="relative w-full max-w-md rounded-2xl border p-8 shadow-2xl transition-all"
         style={{
@@ -109,16 +99,6 @@ export default function AuthModal() {
           color: "var(--sidebar-foreground)",
         }}
       >
-        {/* Кнопка закриття */}
-        <button
-          onClick={closeModal}
-          aria-label="Закрити"
-          className="absolute right-5 top-5 p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-        >
-          <X className="h-5 w-5" />
-        </button>
-
-        {/* Логотип */}
         <div className="mb-6 flex items-center gap-2.5 select-none">
           <div
             className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
@@ -132,7 +112,6 @@ export default function AuthModal() {
           <span className="font-extrabold text-lg tracking-tight text-white">Harmoniq</span>
         </div>
 
-        {/* Заголовок та опис */}
         <h2 className="mb-1 text-xl font-bold text-white tracking-tight">
           {tab === "login" ? "З поверненням" : "Створити акаунт"}
         </h2>
@@ -193,7 +172,7 @@ export default function AuthModal() {
               />
               <button
                 type="button"
-                onClick={() => setShowPassword((v) => !v)}
+                onClick={() => setShowPassword((value) => !value)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer transition-colors"
                 aria-label={showPassword ? "Приховати пароль" : "Показати пароль"}
               >
@@ -240,9 +219,15 @@ export default function AuthModal() {
             </div>
           )}
 
-          {error && <p className="text-xs text-red-400 font-medium">{error}</p>}
+          {error && (
+            <p
+              className="text-xs text-red-400 font-medium"
+              role="alert"
+            >
+              {error}
+            </p>
+          )}
 
-          {/* Кнопка відправки з градієнтом сайдбару */}
           <button
             type="submit"
             disabled={isSubmitting}
@@ -253,7 +238,6 @@ export default function AuthModal() {
           </button>
         </form>
 
-        {/* Перемикання табів */}
         <p className="mt-6 text-center text-xs text-[var(--muted-foreground)]">
           {tab === "login" ? (
             <>
@@ -278,6 +262,6 @@ export default function AuthModal() {
           )}
         </p>
       </div>
-    </div>
+    </main>
   );
 }

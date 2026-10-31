@@ -7,8 +7,8 @@ const StepIndicator = () => {
   const { step } = useCreateRoomContext();
   return (
     <div className="flex items-center gap-3 mb-10">
-      {(["Room Setup", "Settings", "Invite Friends"] as const).map((label, i) => {
-        const n = (i + 1) as 1 | 2 | 3;
+      {(["Room Setup", "Settings"] as const).map((label, i) => {
+        const n = (i + 1) as 1 | 2;
         const done = step > n;
         const active = step === n;
         return (
@@ -33,7 +33,7 @@ const StepIndicator = () => {
                 {label}
               </span>
             </div>
-            {i < 2 && (
+            {i < 1 && (
               <div
                 className="flex-1 h-px"
                 style={{ background: done ? "#22C55E50" : "var(--border)" }}

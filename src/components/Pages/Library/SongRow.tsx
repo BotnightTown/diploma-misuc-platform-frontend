@@ -77,8 +77,8 @@ export default function SongRow({ track, index }: { track: Track; index?: number
         }
         className="shrink-0 p-1.5 rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0 sm:disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
         style={{
-          background: justAdded ? "rgba(34,197,94,0.2)" : "rgba(124,92,255,0.15)",
-          color: justAdded ? "#22C55E" : "#A89AFF",
+          background: justAdded ? "rgba(34,197,94,0.2)" : "rgba(33,205,195,0.15)",
+          color: justAdded ? "#22C55E" : "#21CDC3",
         }}
       >
         {justAdded ? <Check size={15} /> : <ListPlus size={15} />}

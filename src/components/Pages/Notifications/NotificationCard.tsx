@@ -2,7 +2,7 @@ import { useNotificationsContext } from "@/context/NotificationsContext";
 import { Heart, MessageSquare, Radio, Trash2, UserPlus, Users } from "lucide-react";
 
 const ICON_MAP = {
-  room_invite: { icon: Radio, color: "#7C5CFF", bg: "rgba(124,92,255,0.15)" },
+  room_invite: { icon: Radio, color: "#21CDC3", bg: "rgba(33,205,195,0.15)" },
   friend_request: { icon: UserPlus, color: "#FF4D8D", bg: "rgba(255,77,141,0.15)" },
   mention: { icon: MessageSquare, color: "#F59E0B", bg: "rgba(245,158,11,0.15)" },
   reaction: { icon: Heart, color: "#FF4D8D", bg: "rgba(255,77,141,0.15)" },
@@ -32,8 +32,8 @@ const NotificationCard = (notification: Notification) => {
       key={notification.id}
       className="flex items-start gap-4 p-4 rounded-xl group transition-all"
       style={{
-        background: notification.read ? "var(--card)" : "rgba(124,92,255,0.07)",
-        border: notification.read ? "1px solid var(--border)" : "1px solid rgba(124,92,255,0.2)",
+        background: notification.read ? "var(--card)" : "rgba(33,205,195,0.07)",
+        border: notification.read ? "1px solid var(--border)" : "1px solid rgba(33,205,195,0.2)",
       }}
       // onClick={() => markRead(String(notification.id))}
     >
@@ -63,7 +63,7 @@ const NotificationCard = (notification: Notification) => {
           {notification.roomName && (
             <span
               className="text-sm font-semibold"
-              style={{ color: "#A89AFF" }}
+              style={{ color: "#21CDC3" }}
             >
               {notification.roomName}
             </span>

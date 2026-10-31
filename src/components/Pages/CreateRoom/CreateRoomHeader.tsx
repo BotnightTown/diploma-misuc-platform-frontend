@@ -12,7 +12,7 @@ const CreateRoomHeader = () => {
     if (step === 1) {
       router.push("/");
     } else {
-      setStep((step - 1) as 1 | 2 | 3);
+      setStep(1);
     }
   };
 

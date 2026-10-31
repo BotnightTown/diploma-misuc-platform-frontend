@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, Globe, Radio, Users, Vote, Lock } from "lucide-react";
+import { ChevronDown, Globe, Radio, Users, Vote } from "lucide-react";
 import Label from "../Label";
 import { useCreateRoomContext } from "@/context/CreateRoomContext";
 
@@ -8,13 +8,21 @@ const RoomSummary = () => {
     selectedCover,
     name,
     description,
-    isPublic,
     selectedGenres,
     currentAccent,
     maxListeners,
     queuePerm,
     skipMode,
+    voteThreshold,
+    customCoverPreview,
   } = useCreateRoomContext();
+
+  const queuePermissionLabels = {
+    everyone: "Everyone",
+    friends: "Friends",
+    moderators: "Co-hosts",
+    host: "Host only",
+  };
   return (
     <section>
       <Label icon={<Radio size={14} />}>Room Summary</Label>
@@ -23,8 +31,12 @@ const RoomSummary = () => {
         style={{ border: "1px solid var(--border)" }}
       >
         <div
-          className="h-20 relative"
-          style={{ background: selectedCover.value }}
+          className="h-20 relative bg-cover bg-center"
+          style={
+            customCoverPreview
+              ? { backgroundImage: `url(${customCoverPreview})` }
+              : { background: selectedCover.value }
+          }
         >
           <div
             className="absolute inset-0"
@@ -77,8 +89,8 @@ const RoomSummary = () => {
                 color: "var(--muted-foreground)",
               }}
             >
-              {isPublic ? <Globe size={10} /> : <Lock size={10} />}
-              {isPublic ? "Public" : "Private"}
+              <Globe size={10} />
+              Public
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5 mb-3">
@@ -100,13 +112,14 @@ const RoomSummary = () => {
             style={{ color: "var(--muted-foreground)" }}
           >
             <span className="flex items-center gap-1">
-              <Users size={11} /> {maxListeners ? `Max ${maxListeners}` : "Unlimited"}
+              <Users size={11} /> Max {maxListeners}
             </span>
             <span className="flex items-center gap-1">
-              <ChevronDown size={11} /> {queuePerm} queue
+              <ChevronDown size={11} /> {queuePermissionLabels[queuePerm]} queue
             </span>
             <span className="flex items-center gap-1">
-              <Vote size={11} /> {skipMode} skip
+              <Vote size={11} />{" "}
+              {skipMode === "vote" ? `${voteThreshold}% vote` : `${skipMode} skip`}
             </span>
           </div>
         </div>

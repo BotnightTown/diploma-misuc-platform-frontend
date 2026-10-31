@@ -1,9 +1,19 @@
 "use client";
 import { useRoomContext } from "@/context/RoomContext";
+import { sendMessage } from "@/lib/api/rooms";
 import { Send, Smile } from "lucide-react";
 
 const ChatInput = () => {
-  const { chatInput, setChatInput, sendMessage } = useRoomContext();
+  const { room, chatInput, setChatInput } = useRoomContext();
+
+  const handleSend = async () => {
+    const trimmedMessage = chatInput.trim();
+    if (!trimmedMessage || !room?.room.id) return;
+
+    await sendMessage(trimmedMessage, room.room.id);
+    setChatInput("");
+  };
+
   return (
     <div
       className="p-4"
@@ -26,12 +36,17 @@ const ChatInput = () => {
           type="text"
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
           placeholder="Say something…"
           className="flex-1 bg-transparent text-sm text-white placeholder-muted outline-none"
         />
         <button
-          onClick={sendMessage}
+          onClick={handleSend}
           disabled={!chatInput.trim()}
           className="shrink-0 transition-all disabled:opacity-30 cursor-pointer"
         >

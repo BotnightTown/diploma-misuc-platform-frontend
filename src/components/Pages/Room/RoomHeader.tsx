@@ -2,29 +2,40 @@
 
 import LiveBadge from "@/components/media/LiveBadge";
 import { useRoomContext } from "@/context/RoomContext";
+import { getRoomCoverPreset } from "@/data/roomCovers";
 import { Clock, LogOut, Settings, Share2, UserPlus } from "lucide-react";
 
 const RoomHeader = () => {
-  const { room } = useRoomContext();
+  const { room, formatSessionDuration } = useRoomContext();
   return (
     <div
       className="relative z-10 flex items-center justify-between px-8 py-4"
       style={{ borderBottom: "1px solid var(--border)" }}
     >
       <div className="flex items-center gap-3">
-        <LiveBadge listeners={room.listeners} />
+        <div
+          className="h-10 w-10 shrink-0 rounded-xl bg-cover bg-center"
+          aria-hidden="true"
+          style={{
+            background: getRoomCoverPreset(room?.room.cover_preset).value,
+            ...(room?.room.cover_url && room.room.cover_url !== "default_room_cover.png"
+              ? { backgroundImage: `url("${room.room.cover_url}")` }
+              : {}),
+          }}
+        />
+        <LiveBadge listeners={room?.participants.length} />
         <div>
           <h1
             className="text-lg font-extrabold text-white leading-tight"
             style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}
           >
-            {room.name}
+            {room?.room.title}
           </h1>
           <p
             className="text-xs"
             style={{ color: "var(--muted-foreground)" }}
           >
-            {room.description}
+            {room?.room.description}
           </p>
         </div>
       </div>
@@ -37,9 +48,7 @@ const RoomHeader = () => {
           }}
         >
           <Clock size={11} />
-          <span>
-            {Math.floor(room.sessionMinutes / 60)}h {room.sessionMinutes % 60}m session
-          </span>
+          <span>{formatSessionDuration(String(room?.room.created_at))} session</span>
         </div>
         {[Share2, UserPlus, Settings].map((Icon, i) => (
           <button

@@ -34,7 +34,7 @@ export default function PlayerBar({
       style={{
         background: "rgba(15,17,23,0.96)",
         backdropFilter: "blur(20px)",
-        borderTop: "1px solid rgba(124,92,255,0.2)",
+        borderTop: "1px solid rgba(33,205,195,0.2)",
       }}
     >
       {/* Track info */}
@@ -42,7 +42,7 @@ export default function PlayerBar({
         <div className="relative">
           <div
             className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, #7C5CFF, #FF4D8D)" }}
+            style={{ background: "linear-gradient(135deg, #45C270, #21CDC3)" }}
           >
             {isPlaying}
           </div>
@@ -113,7 +113,7 @@ export default function PlayerBar({
               className="h-full rounded-full"
               style={{
                 width: `${progress * 100}%`,
-                background: "linear-gradient(to right, #7C5CFF, #FF4D8D)",
+                background: "linear-gradient(to right, #45C270, #21CDC3)",
               }}
             />
           </div>
@@ -153,9 +153,9 @@ export default function PlayerBar({
           onClick={onGoToRoom}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all hover:opacity-90"
           style={{
-            background: "rgba(124,92,255,0.15)",
-            color: "#A89AFF",
-            border: "1px solid rgba(124,92,255,0.3)",
+            background: "rgba(33,205,195,0.15)",
+            color: "#21CDC3",
+            border: "1px solid rgba(33,205,195,0.3)",
           }}
         >
           {room?.title} <ArrowRight size={11} />

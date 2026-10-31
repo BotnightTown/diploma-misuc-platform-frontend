@@ -6,7 +6,7 @@ import SectionLabel from "./SectionLabel";
 import MemberRow from "./MemberRow";
 
 const Members = () => {
-  const { room, accentColor } = useRoomContext();
+  const { room } = useRoomContext();
   return (
     <div
       className="w-64 shrink-0 flex flex-col"
@@ -26,45 +26,42 @@ const Members = () => {
           className="text-xs"
           style={{ color: "var(--muted-foreground)" }}
         >
-          {room.members.length}
+          {room?.participants.length}
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
         <SectionLabel label="Host" />
-        {room.members
-          .filter((m) => m.isHost)
+        {room?.participants
+          .filter((m) => m.role === "host")
           .map((m) => (
             <MemberRow
-              key={m.id}
+              key={m.user_id}
               member={m}
-              accentColor={accentColor}
             />
           ))}
-        {room.members.some((m) => m.isModerator) && (
+        {room?.participants.some((m) => m.role === "co_host") && (
           <>
-            <SectionLabel label="Moderators" />
-            {room.members
-              .filter((m) => m.isModerator)
+            <SectionLabel label="Co-hosts" />
+            {room?.participants
+              .filter((m) => m.role === "co_host")
               .map((m) => (
                 <MemberRow
-                  key={m.id}
+                  key={m.user_id}
                   member={m}
-                  accentColor={accentColor}
                 />
               ))}
           </>
         )}
         <SectionLabel
-          label={`Listeners · ${room.members.filter((m) => !m.isHost && !m.isModerator).length}`}
+          label={`Listeners · ${room?.participants.filter((m) => m.role === "listener").length}`}
         />
-        {room.members
-          .filter((m) => !m.isHost && !m.isModerator)
+        {room?.participants
+          .filter((m) => m.role === "listener")
           .map((m) => (
             <MemberRow
-              key={m.id}
+              key={m.user_id}
               member={m}
-              accentColor={accentColor}
             />
           ))}
       </div>
@@ -75,13 +72,13 @@ const Members = () => {
       >
         <div className="grid grid-cols-2 gap-3">
           {[
-            { label: "Listeners", value: room.listeners.toLocaleString() },
+            { label: "Listeners", value: room?.participants.length },
             {
               label: "Duration",
-              value: `${Math.floor(room.sessionMinutes / 60)}h ${room.sessionMinutes % 60}m`,
+              value: `${room?.room.created_at}h ${room?.room.created_at}m`,
             },
             { label: "Songs played", value: "12" },
-            { label: "Queue votes", value: "84" },
+            { label: "Queue votes", value: "88" },
           ].map(({ label, value }) => (
             <div
               key={label}
@@ -94,54 +91,6 @@ const Members = () => {
                 style={{ color: "var(--muted-foreground)" }}
               >
                 {label}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="px-4 pb-4">
-        <div
-          className="p-3 rounded-xl"
-          style={{
-            background: "rgba(124,92,255,0.1)",
-            border: "1px solid rgba(124,92,255,0.2)",
-          }}
-        >
-          <div
-            className="text-xs font-semibold mb-2"
-            style={{ color: "#A89AFF" }}
-          >
-            Active Poll
-          </div>
-          <p className="text-xs text-white mb-3">Which genre should we play next?</p>
-          {[
-            ["Techno", "34%"],
-            ["Ambient", "28%"],
-            ["House", "38%"],
-          ].map(([opt, pct], i) => (
-            <div
-              key={opt}
-              className="mb-2"
-            >
-              <div
-                className="flex justify-between text-[10px] mb-1"
-                style={{ color: "var(--muted-foreground)" }}
-              >
-                <span>{opt}</span>
-                <span>{pct}</span>
-              </div>
-              <div
-                className="h-1 rounded-full overflow-hidden"
-                style={{ background: "rgba(255,255,255,0.08)" }}
-              >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: pct,
-                    background: ["#7C5CFF", "#FF4D8D", "#A89AFF"][i],
-                  }}
-                />
               </div>
             </div>
           ))}

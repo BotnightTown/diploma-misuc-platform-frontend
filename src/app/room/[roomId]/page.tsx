@@ -16,7 +16,7 @@ import { useRoomContext } from "@/context/RoomContext";
 import { useParams } from "next/navigation";
 
 const RoomPage = () => {
-  const roomId = useParams<{ roomId: string }>();
+  const { roomId } = useParams<{ roomId: string }>();
   const { accentColor, activeTab } = useRoomContext();
   return (
     <div
@@ -30,14 +30,14 @@ const RoomPage = () => {
           zIndex: 0,
         }}
       />
-      {/* <RoomHeader /> */}
+      <RoomHeader />
       <div className="relative z-10 flex-1 flex min-h-0">
         <div className="w-100 shrink-0 flex flex-col gap-6 p-8 overflow-y-auto">
           <AlbumArt />
           <SongInfo />
           <ProgressBar />
           <PlaybackControls />
-          <VolumeSkip />
+          {/* <VolumeSkip /> */}
         </div>
         <div
           className="flex-1 flex flex-col min-h-0"
@@ -52,7 +52,7 @@ const RoomPage = () => {
               <div className="flex-1 min-h-0 overflow-y-auto">
                 <Chat />
               </div>
-              <TypingIndicator />
+              {/* <TypingIndicator /> */}
               <ChatInput />
             </>
           ) : (

@@ -12,7 +12,7 @@ const MaxListeners = () => {
         className="text-xs mb-4"
         style={{ color: "var(--muted-foreground)" }}
       >
-        Cap the number of listeners (optional)
+        Set the maximum number of participants (10–500, including the host)
       </p>
       <div className="flex gap-2 flex-wrap">
         {[10, 25, 50, 100, 250, 500].map((n) => (

@@ -16,7 +16,7 @@ const ProfileHeader = ({ userId }: { userId: number }) => {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 0% 0%, rgba(124,92,255,0.1) 0%, transparent 65%)",
+            "radial-gradient(ellipse 70% 50% at 0% 0%, rgba(33,205,195,0.1) 0%, transparent 65%)",
         }}
       />
       <div className="relative flex items-start gap-5">
@@ -24,7 +24,7 @@ const ProfileHeader = ({ userId }: { userId: number }) => {
           src={resolveAvatarUrl(profile?.data.avatar_url)}
           alt={profile?.data.username}
           className="w-20 h-20 rounded-2xl object-cover shrink-0"
-          style={{ boxShadow: "0 0 0 2px rgba(124,92,255,0.35)" }}
+          style={{ boxShadow: "0 0 0 2px rgba(33,205,195,0.35)" }}
         />
         <div className="flex-1 min-w-0">
           <h1

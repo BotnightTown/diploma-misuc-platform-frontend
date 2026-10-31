@@ -97,9 +97,9 @@
   --color-ink: #ffffff;
   --color-muted: #b8bcc8;
   --color-faint: #707688;
-  --color-accent: #7c5cff;
-  --color-accent-hover: #967dff;
-  --color-accent-soft: rgba(124, 92, 255, 0.14);
+  --color-accent: #21cdc3;
+  --color-accent-hover: #45c270;
+  --color-accent-soft: rgba(33, 205, 195, 0.14);
   --color-teal: #38bdf8;
   --color-teal-soft: rgba(56, 189, 248, 0.14);
   --color-live: #22c55e;
@@ -126,7 +126,7 @@ body {
   color: #fff;
 }
 ::selection {
-  background: rgba(124, 92, 255, 0.45);
+  background: rgba(69, 194, 112, 0.45);
   color: #fff;
 }
 ::-webkit-scrollbar {
@@ -168,5 +168,5 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 .waveform span.played {
-  background: #7c5cff;
+  background: #21cdc3;
 }

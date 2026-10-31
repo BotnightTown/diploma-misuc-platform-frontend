@@ -28,7 +28,7 @@ export default function ProfilePage() {
           icon={
             <Music
               size={14}
-              style={{ color: "#7C5CFF" }}
+              style={{ color: "#21CDC3" }}
             />
           }
         >

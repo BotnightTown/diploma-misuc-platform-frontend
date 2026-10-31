@@ -25,7 +25,7 @@ const SearchBar = () => {
       />
       <button
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer"
-        style={{ background: "rgba(124,92,255,0.15)", color: "#A89AFF" }}
+        style={{ background: "rgba(33,205,195,0.15)", color: "#21CDC3" }}
       >
         <SlidersHorizontal size={12} /> Filters
       </button>

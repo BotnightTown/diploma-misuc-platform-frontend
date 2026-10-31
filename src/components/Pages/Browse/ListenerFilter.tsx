@@ -24,8 +24,8 @@ const ListenerFilter = () => {
             onClick={() => setMinListeners(n)}
             className="px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer"
             style={{
-              background: minListeners === n ? "rgba(124,92,255,0.2)" : "var(--secondary)",
-              color: minListeners === n ? "#A89AFF" : "var(--muted-foreground)",
+              background: minListeners === n ? "rgba(33,205,195,0.2)" : "var(--secondary)",
+              color: minListeners === n ? "#21CDC3" : "var(--muted-foreground)",
             }}
           >
             {n === 0 ? "Any" : `${n}+`}

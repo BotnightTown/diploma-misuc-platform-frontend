@@ -1,4 +1,4 @@
-"use Client";
+"use client";
 import { Check, Crown, ListMusic, Mic2, Users } from "lucide-react";
 import Label from "../Label";
 import { useCreateRoomContext } from "@/context/CreateRoomContext";
@@ -33,8 +33,8 @@ const QueuePermissions = () => {
             {
               val: "moderators",
               icon: Mic2,
-              label: "Moderators & Host",
-              desc: "Only trusted members can add",
+              label: "Co-hosts & Host",
+              desc: "Only room hosts and co-hosts can add",
             },
             {
               val: "host",

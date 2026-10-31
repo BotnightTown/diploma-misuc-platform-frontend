@@ -4,7 +4,7 @@ import { useRoomContext } from "@/context/RoomContext";
 import { Crown } from "lucide-react";
 
 const AlbumArt = () => {
-  const { accentColor, room, isPlaying } = useRoomContext();
+  const { accentColor, room } = useRoomContext();
 
   return (
     <div className="relative">
@@ -15,11 +15,11 @@ const AlbumArt = () => {
         }}
       >
         <img
-          src={room.currentSong.coverUrl}
-          alt={room.currentSong.album}
+          src={room?.playback?.track?.albums.cover_url}
+          alt={room?.playback?.track?.title}
           className="w-full h-full object-cover"
           style={{
-            filter: isPlaying ? "none" : "brightness(0.7)",
+            // filter: isPlaying ? "none" : "brightness(0.7)",
             transition: "filter 0.5s ease",
           }}
         />
@@ -35,7 +35,7 @@ const AlbumArt = () => {
           size={12}
           style={{ color: "#F59E0B" }}
         />
-        <span className="text-xs font-semibold text-white">{room.host.name.split(" ")[0]}</span>
+        {/* <span className="text-xs font-semibold text-white">{room.host.name.split(" ")[0]}</span> */}
       </div>
     </div>
   );

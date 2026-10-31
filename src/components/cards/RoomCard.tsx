@@ -21,7 +21,7 @@ export default function RoomCard({ room, featured = false }: RoomCardProps) {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse 60% 40% at 80% 0%, rgba(124,92,255,0.12) 0%, transparent 70%)",
+              "radial-gradient(ellipse 60% 40% at 80% 0%, rgba(33,205,195,0.12) 0%, transparent 70%)",
           }}
         />
         <div className="relative p-5">
@@ -29,12 +29,12 @@ export default function RoomCard({ room, featured = false }: RoomCardProps) {
             <div
               className="w-16 h-16 rounded-xl shrink-0 flex items-center justify-center"
               style={{
-                background: "linear-gradient(135deg, rgba(124,92,255,0.3), rgba(255,77,141,0.3))",
+                background: "linear-gradient(135deg, rgba(69,194,112,0.3), rgba(33,205,195,0.3))",
               }}
             >
               <Music
                 size={22}
-                style={{ color: "#A89AFF" }}
+                style={{ color: "#21CDC3" }}
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -132,7 +132,7 @@ export default function RoomCard({ room, featured = false }: RoomCardProps) {
       >
         <Music
           size={18}
-          style={{ color: "#7C5CFF" }}
+          style={{ color: "#21CDC3" }}
         />
         <div
           className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2"
@@ -176,9 +176,9 @@ export default function RoomCard({ room, featured = false }: RoomCardProps) {
       <button
         className="shrink-0 self-center px-2.5 py-1 rounded-full text-xs font-semibold opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
         style={{
-          background: "rgba(124,92,255,0.18)",
-          color: "#A89AFF",
-          border: "1px solid rgba(124,92,255,0.35)",
+          background: "rgba(33,205,195,0.18)",
+          color: "#21CDC3",
+          border: "1px solid rgba(33,205,195,0.35)",
         }}
       >
         Join

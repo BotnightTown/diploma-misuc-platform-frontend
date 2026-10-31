@@ -14,7 +14,7 @@ const ProgressBar = () => {
           className="h-full rounded-full transition-all duration-300"
           style={{
             width: `${progress * 100}%`,
-            background: "linear-gradient(to right, #7C5CFF, #FF4D8D)",
+            background: "linear-gradient(to right, #45C270, #21CDC3)",
           }}
         />
       </div>
@@ -23,7 +23,7 @@ const ProgressBar = () => {
         style={{ color: "var(--muted-foreground)" }}
       >
         <span>{elapsed}</span>
-        <span>{room.currentSong.duration}</span>
+        <span>{room?.playback?.track?.duration_seconds}</span>
       </div>
     </div>
   );
