@@ -1,26 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { ListPlus, Check, Music } from "lucide-react";
+import { ListPlus, Check, Music, Pause, Play } from "lucide-react";
 import { useActiveRoomQueue } from "@/hooks/useActiveRoomQueue";
+import { usePlayer } from "@/context/PlayerContext";
 import type { Track } from "@/types/library";
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
+import { formatDuration } from "@/lib/formatDuration";
 
 export default function SongRow({ track, index }: { track: Track; index?: number }) {
   const { activeRoomId, addToQueue } = useActiveRoomQueue();
+  const { currentTrack, isActive, isPlaying, play, togglePlay } = usePlayer();
   const [justAdded, setJustAdded] = useState(false);
+  const isCurrentTrack = currentTrack?.id === track.id && isActive;
+
+  const handlePlay = () => {
+    if (isCurrentTrack) togglePlay();
+    else play(track);
+  };
 
   const handleAddToQueue = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!activeRoomId) return;
-    addToQueue(track.id);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1500);
+    if (addToQueue(track.id)) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1500);
+    }
   };
 
   return (
@@ -68,6 +72,16 @@ export default function SongRow({ track, index }: { track: Track; index?: number
       >
         {formatDuration(track.duration_seconds)}
       </span>
+
+      <button
+        type="button"
+        onClick={handlePlay}
+        aria-label={isCurrentTrack && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+        title={isCurrentTrack && isPlaying ? "Pause track" : "Play track"}
+        className="shrink-0 cursor-pointer rounded-lg p-1.5 text-white transition-colors hover:bg-white/10"
+      >
+        {isCurrentTrack && isPlaying ? <Pause size={15} /> : <Play size={15} />}
+      </button>
 
       <button
         onClick={handleAddToQueue}

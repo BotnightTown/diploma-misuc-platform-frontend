@@ -7,6 +7,7 @@ const CategoryTabs = () => {
 
   return (
     <div
+      id="room-filters"
       className="flex gap-2 mb-6 overflow-x-auto pb-1"
       style={{ scrollbarWidth: "none" }}
     >

@@ -1,10 +1,23 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Globe, Sparkles, TrendingUp, Users, LucideIcon } from "lucide-react";
-import { ROOMS, ROOMS_LIST } from "@/data/mockData";
+import { apiClient } from "@/lib/api/client";
 
-export type Room = (typeof ROOMS)[number];
+export interface Room {
+  id: number;
+  title: string;
+  description: string;
+  host_id: number;
+  max_participants: number;
+  cover_url: string | null;
+  cover_preset: string | null;
+  is_public: boolean;
+  genres: string[];
+  created_at: string;
+  users: { id: number; username: string; avatar_url: string };
+  _count: { room_participants: number };
+}
 
 export interface CategoryItem {
   label: string;
@@ -44,6 +57,8 @@ interface SearchContextType {
   minListeners: number;
   setMinListeners: (min: number) => void;
   filteredRooms: Room[];
+  loading: boolean;
+  error: string | null;
   resetFilters: () => void;
   categories: CategoryItem[];
   genres: readonly string[];
@@ -56,14 +71,53 @@ export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
   const [category, setCategory] = useState<string>("Trending");
   const [genre, setGenre] = useState<Genre>("All");
   const [minListeners, setMinListeners] = useState<number>(0);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filteredRooms = query.trim()
-    ? ROOMS_LIST.filter(
-        (r) =>
-          r.title.toLowerCase().includes(query.toLowerCase()) ||
-          r.description.toLowerCase().includes(query.toLowerCase()),
-      )
-    : ROOMS_LIST;
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get<{ data: Room[] }>("/api/rooms?limit=50")
+      .then(({ data }) => {
+        if (active) setRooms(data.data);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setError(cause instanceof Error ? cause.message : "Could not load rooms.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredRooms = useMemo(() => {
+    const searchTerm = query.trim().toLowerCase();
+    const matches = rooms.filter((room) => {
+      const matchesSearch =
+        !searchTerm ||
+        room.title.toLowerCase().includes(searchTerm) ||
+        room.description.toLowerCase().includes(searchTerm) ||
+        room.genres.some((roomGenre) => roomGenre.toLowerCase().includes(searchTerm));
+      const matchesGenre = genre === "All" || room.genres.includes(genre);
+      return matchesSearch && matchesGenre && room._count.room_participants >= minListeners;
+    });
+
+    if (category === "New Rooms") {
+      return matches.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+    }
+    if (category === "Most Active" || category === "Trending") {
+      return matches.sort((a, b) => b._count.room_participants - a._count.room_participants);
+    }
+    return matches;
+  }, [rooms, query, genre, minListeners, category]);
 
   const resetFilters = () => {
     setQuery("");
@@ -84,6 +138,8 @@ export const SearchProvider = ({ children }: { children: React.ReactNode }) => {
         minListeners,
         setMinListeners,
         filteredRooms,
+        loading,
+        error,
         resetFilters,
         categories: CATEGORIES,
         genres: GENRES,

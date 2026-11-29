@@ -17,12 +17,29 @@ export interface LoginResponse extends HateoasResponse<UserType> {
   access_token: string;
 }
 
+export interface PasswordResetResponse {
+  message: string;
+}
+
 export const authApi = {
   async login(input: LoginInput) {
     return (await apiClient.post<LoginResponse>("/api/auth/login", input)).data;
   },
   async register(input: RegisterInput) {
     return (await apiClient.post("/api/auth/register", input)).data;
+  },
+  async requestPasswordReset(email: string) {
+    return (
+      await apiClient.post<PasswordResetResponse>("/api/auth/password-reset/request", { email })
+    ).data;
+  },
+  async resetPassword(token: string, password: string) {
+    return (
+      await apiClient.post<PasswordResetResponse>("/api/auth/password-reset/confirm", {
+        token,
+        password,
+      })
+    ).data;
   },
   async me() {
     return (await apiClient.get<HateoasResponse<UserType>>("/api/auth/me")).data;

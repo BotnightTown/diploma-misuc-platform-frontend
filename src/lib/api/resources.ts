@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import { followRel, type HateoasResponse } from "./hateoas";
+import { type HateoasResponse } from "./hateoas";
 import type { ArtistDTO } from "@/types/ArtistTypes";
 import type { PlaylistDTO, PlaylistTrackItem } from "@/types/PlaylistTypes";
 import type { TrackDTO } from "@/types/TrackTypes";
@@ -52,6 +52,18 @@ export const usersApi = {
       await apiClient.get<HateoasResponse<RelationshipType>>(
         `/api/users/${userId}/relationship/${otherUserId}`,
       )
+    ).data,
+  follow: async (followerId: number, followingId: number) =>
+    (
+      await apiClient.post<HateoasResponse<void>>(`/api/users/${followerId}/follow`, {
+        followingId,
+      })
+    ).data,
+  unfollow: async (followerId: number, followingId: number) =>
+    (
+      await apiClient.delete<HateoasResponse<void>>(`/api/users/${followerId}/follow`, {
+        data: { followingId },
+      })
     ).data,
   getFriends: async (userId: number, page = 1, limit = 20) =>
     (

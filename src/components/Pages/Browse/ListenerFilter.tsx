@@ -5,7 +5,7 @@ import RoomCard from "./RoomCard";
 import EmptyState from "./EmptyState";
 
 const ListenerFilter = () => {
-  const { minListeners, setMinListeners, filteredRooms, setQuery, setGenre, query } = useSearch();
+  const { minListeners, setMinListeners, filteredRooms, query, loading, error } = useSearch();
   return (
     <>
       <div
@@ -35,11 +35,15 @@ const ListenerFilter = () => {
           className="ml-auto text-xs"
           style={{ color: "var(--muted-foreground)" }}
         >
-          {filteredRooms.length} rooms found
+          {loading ? "Loading rooms…" : `${filteredRooms.length} rooms found`}
         </div>
       </div>
 
-      {filteredRooms.length === 0 ? (
+      {error ? (
+        <p className="text-sm text-red-400" role="alert">{error}</p>
+      ) : loading ? (
+        <p className="text-sm text-muted-foreground" role="status">Loading rooms…</p>
+      ) : filteredRooms.length === 0 ? (
         <EmptyState query={query} />
       ) : (
         <div className="flex flex-col gap-3">

@@ -2,7 +2,6 @@
 
 import { ReactNode, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ROOMS } from "@/data/mockData";
 import { useAuthContext } from "@/context/AuthContext";
 import Sidebar from "./Sidebar";
 import PlayerBar from "./PlayerBar";
@@ -18,7 +17,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     }
   }, [isLoading, isLoggedIn, pathname, router]);
 
-  if (pathname === "/auth") return children;
+  if (pathname.startsWith("/auth")) return children;
   if (isLoading || !isLoggedIn) {
     return (
       <div
@@ -36,10 +35,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 z-50 md:ml-60">
-        <PlayerBar
-          room={ROOMS[0]}
-          isPlaying={false}
-        />
+        <PlayerBar />
       </div>
     </div>
   );

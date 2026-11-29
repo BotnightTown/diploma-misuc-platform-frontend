@@ -1,13 +1,17 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { usePlaylist } from "@/hooks/usePlaylist";
 import { PlaylistSummary } from "@/types/PlaylistTypes";
 
 //TODO: зроби окремий хук usePlaylists і через нього передавай playlistTracksCount. Воно вже готово в useProfile просто по людськи треба
 
 const PlaylistCard = (pl: PlaylistSummary) => {
+  const router = useRouter();
   const { playlistTracksCount } = usePlaylist(pl.id);
   return (
     <button
+      type="button"
+      onClick={() => router.push(`/playlists/${pl.id}`)}
       className="flex items-center gap-4 p-4 rounded-2xl text-left transition-all hover:opacity-90 group cursor-pointer"
       style={{ background: "var(--card)", border: "1px solid var(--border)" }}
     >

@@ -2,7 +2,17 @@
 
 import { useAuthContext } from "@/context/AuthContext";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Home, Library, LoaderCircle, Plus, Radio, Search, Users } from "lucide-react";
+import {
+  Bell,
+  Home,
+  Library,
+  LoaderCircle,
+  Plus,
+  Radio,
+  Search,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { Logo } from "../ui/Logo";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -130,6 +140,32 @@ export default function Sidebar() {
             </Link>
           );
         })}
+
+        {user?.role === "admin" && (
+          <>
+            <Link
+              href="/admin"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left relative"
+              style={{
+                background: pathname === "/admin" ? "var(--sidebar-accent)" : "transparent",
+                color:
+                  pathname === "/admin" ? "var(--sidebar-primary)" : "var(--sidebar-foreground)",
+              }}
+            >
+              <ShieldCheck
+                size={18}
+                className="shrink-0"
+              />
+              <span>Administration</span>
+              {pathname === "/admin" && (
+                <div
+                  className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-l-full"
+                  style={{ background: "var(--primary)" }}
+                />
+              )}
+            </Link>
+          </>
+        )}
 
         <div className="mt-4 mb-2 px-3">
           <div

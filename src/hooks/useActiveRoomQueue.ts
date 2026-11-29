@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 interface ActiveRoomQueueContextType {
   activeRoomId: number | null;
   activeRoomTitle: string | null;
-  addToQueue: (trackId: number) => void;
+  addToQueue: (trackId: number) => boolean;
 }
 
 // Провайдер для цього контексту треба підняти в root layout.tsx,
@@ -18,7 +18,7 @@ export function useActiveRoomQueue() {
   if (!ctx) {
     // не кидаємо помилку — бібліотека має працювати і без активної кімнати,
     // просто кнопка "додати в чергу" буде задизейблена
-    return { activeRoomId: null, activeRoomTitle: null, addToQueue: () => {} };
+    return { activeRoomId: null, activeRoomTitle: null, addToQueue: () => false };
   }
   return ctx;
 }

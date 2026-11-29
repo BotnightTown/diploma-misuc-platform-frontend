@@ -1,50 +1,91 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { RoomMessageType, RoomParticipantType, RoomStateDTO } from "@/types/RoomTypes";
 
-type RoomMessage =
-  | { type: "participant:joined"; payload: unknown }
+export type RoomSocketEvent =
+  | { type: "participant:joined"; payload: RoomParticipantType }
   | { type: "participant:left"; payload: { userId: number } }
-  | { type: "chat:message"; payload: unknown }
+  | { type: "chat:message"; payload: RoomMessageType }
   | { type: "queue:updated"; payload: unknown }
   | { type: "queue:track_removed"; payload: { queueId: number; reason: string } }
   | { type: "room:closed"; payload: { roomId: number } }
-  | { type: "playback:sync"; payload: unknown }
+  | { type: "playback:sync"; payload: RoomStateDTO["playback"] }
   | { type: "error"; payload: { message: string } };
 
-const WS_BASE_URL = process.env.NEXT_PUBLIC_WS_URL;
+function getRoomSocketUrl(roomId: number): string | null {
+  const baseUrl = process.env.NEXT_PUBLIC_WS_URL ?? process.env.NEXT_PUBLIC_API_URL;
+  if (!baseUrl) return null;
 
-export const useRoomSocket = (roomId: number | null, accessToken: string | null) => {
+  const url = new URL(baseUrl);
+  url.protocol = url.protocol === "https:" || url.protocol === "wss:" ? "wss:" : "ws:";
+  const path = url.pathname.replace(/\/+$/, "");
+  const apiPath = path.endsWith("/api") ? path : `${path}/api`;
+  url.pathname = `${apiPath}/rooms/${roomId}/ws`;
+  return url.toString();
+}
+
+export const useRoomSocket = (
+  roomId: number | null,
+  accessToken: string | null,
+  onEvent: (event: RoomSocketEvent) => void,
+) => {
   const socketRef = useRef<WebSocket | null>(null);
-  const [connected, setConnected] = useState(false);
-  const [messages, setMessages] = useState<RoomMessage[]>([]);
+  const [connection, setConnection] = useState({ roomId: null as number | null, connected: false });
+  const connected = connection.roomId === roomId && connection.connected;
+  const onEventRef = useRef(onEvent);
 
   useEffect(() => {
-    if (!accessToken || roomId === null || !WS_BASE_URL) return;
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
-    const socket = new WebSocket(
-      `${WS_BASE_URL}/rooms/${roomId}/ws?token=${encodeURIComponent(accessToken)}`,
-    );
+  useEffect(() => {
+    if (!accessToken || roomId === null) return;
+    const url = getRoomSocketUrl(roomId);
+    if (!url) {
+      console.error(
+        "Room WebSocket is unavailable: set NEXT_PUBLIC_API_URL or NEXT_PUBLIC_WS_URL.",
+      );
+      return;
+    }
+
+    const socket = new WebSocket(`${url}?token=${encodeURIComponent(accessToken)}`);
     socketRef.current = socket;
 
-    socket.onopen = () => setConnected(true);
-    socket.onclose = () => setConnected(false);
-    socket.onerror = () => setConnected(false);
-
+    socket.onopen = () => {
+      if (socketRef.current !== socket) return;
+      setConnection({ roomId, connected: true });
+      socket.send(JSON.stringify({ type: "playback:sync_request", payload: {} }));
+    };
+    socket.onclose = () => {
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+        setConnection({ roomId, connected: false });
+      }
+    };
+    socket.onerror = () => {
+      if (socketRef.current === socket) setConnection({ roomId, connected: false });
+    };
     socket.onmessage = (event) => {
-      const data: RoomMessage = JSON.parse(event.data);
-      setMessages((prev) => [...prev, data]);
+      try {
+        const data = JSON.parse(event.data) as RoomSocketEvent;
+        onEventRef.current(data);
+      } catch (error) {
+        console.error("Failed to parse room WebSocket message:", error);
+      }
     };
 
     return () => {
-      socket.close();
       socketRef.current = null;
+      socket.close();
     };
   }, [roomId, accessToken]);
 
-  const send = useCallback((type: string, payload: unknown) => {
-    if (socketRef.current?.readyState !== WebSocket.OPEN) return;
-    socketRef.current.send(JSON.stringify({ type, payload }));
+  const send = useCallback((type: string, payload: unknown): boolean => {
+    const socket = socketRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify({ type, payload }));
+    return true;
   }, []);
 
   const sendChatMessage = useCallback((body: string) => send("chat:send", { body }), [send]);
@@ -56,7 +97,23 @@ export const useRoomSocket = (roomId: number | null, accessToken: string | null)
     (queueId: number, vote: "skip" | "keep") => send("queue:vote", { queue_id: queueId, vote }),
     [send],
   );
-  const requestSync = useCallback(() => send("playback:sync_request", {}), [send]);
+  const playNext = useCallback(() => send("playback:play_next", {}), [send]);
+  const pausePlayback = useCallback(() => send("playback:pause", {}), [send]);
+  const resumePlayback = useCallback(() => send("playback:resume", {}), [send]);
+  const seekPlayback = useCallback(
+    (positionSeconds: number) => send("playback:seek", { position_seconds: positionSeconds }),
+    [send],
+  );
 
-  return { connected, messages, send, sendChatMessage, addToQueue, voteOnTrack, requestSync };
+  return {
+    connected,
+    send,
+    sendChatMessage,
+    addToQueue,
+    voteOnTrack,
+    playNext,
+    pausePlayback,
+    resumePlayback,
+    seekPlayback,
+  };
 };

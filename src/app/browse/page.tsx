@@ -1,7 +1,8 @@
 import ListenerFilter from "@/components/Pages/Browse/ListenerFilter";
 import SearchBar from "@/components/Pages/Browse/SearchBar";
 import { SearchProvider } from "@/context/SearchContext";
-import { ROOMS_LIST } from "@/data/mockData";
+import CategoryTabs from "@/components/Pages/Browse/CategoryTabs";
+import GenreChips from "@/components/Pages/Browse/GenreChips";
 
 const BrowsePage = () => {
   return (
@@ -18,12 +19,14 @@ const BrowsePage = () => {
             className="text-sm"
             style={{ color: "var(--muted-foreground)" }}
           >
-            {ROOMS_LIST.length} public rooms live right now
+            Discover active public rooms and join the music
           </p>
         </div>
 
         <SearchBar />
 
+        <CategoryTabs />
+        <GenreChips />
         <ListenerFilter />
       </div>
     </SearchProvider>

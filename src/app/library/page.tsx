@@ -6,9 +6,10 @@ import AlbumCard from "@/components/Pages/Library/AlbumCard";
 import PlaylistCard from "@/components/Pages/Library/PlaylistCard";
 import SongRow from "@/components/Pages/Library/SongRow";
 import CreatePlaylistModal from "@/components/Pages/Library/CreatePlaylistModal";
-import { Album, Track } from "@/data/mockData";
-import { PlaylistSummary } from "@/types/PlaylistTypes";
+import type { Album, PlaylistSummary, Track } from "@/types/library";
 import { getAccessToken } from "@/lib/api/client";
+import { useAuthContext } from "@/context/AuthContext";
+import { getApiErrorMessage } from "@/lib/api/errors";
 
 type SearchTab = "all" | "songs" | "albums" | "playlists";
 
@@ -21,8 +22,22 @@ interface SearchResults {
   playlists: PlaylistSummary[];
 }
 
+function mapPlaylist(playlist: Record<string, unknown>): PlaylistSummary {
+  const count = playlist._count as Record<string, unknown> | undefined;
+  return {
+    id: Number(playlist.id),
+    userId: Number(playlist.user_id),
+    title: String(playlist.title),
+    description: String(playlist.description ?? ""),
+    cover_url: typeof playlist.cover_url === "string" ? playlist.cover_url : null,
+    is_public: Boolean(playlist.is_public),
+    trackCount: Number(count?.playlist_tracks ?? 0),
+  };
+}
+
 export default function LibraryPage() {
   const accessToken = getAccessToken();
+  const { user } = useAuthContext();
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<SearchTab>("all");
   const [results, setResults] = useState<SearchResults | null>(null);
@@ -31,22 +46,29 @@ export default function LibraryPage() {
 
   const [myPlaylists, setMyPlaylists] = useState<PlaylistSummary[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
-    if (stored) setRecentSearches(JSON.parse(stored));
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY) ?? "[]");
+      if (Array.isArray(stored) && stored.every((value) => typeof value === "string")) {
+        queueMicrotask(() => setRecentSearches(stored));
+      }
+    } catch (cause: unknown) {
+      console.error("Could not load recent searches:", cause);
+    }
   }, []);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!user) return;
     // GET /users/:userId/playlists — власні плейлисти (потрібен свій userId з AuthContext)
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/me/playlists`, {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/${user.id}/playlists?limit=100`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
       .then((r) => r.json())
-      .then((json) => setMyPlaylists(json.data))
-      .catch(() => {});
-  }, [accessToken]);
+      .then((json) => setMyPlaylists(json.data.map(mapPlaylist)))
+      .catch((cause: unknown) => setLibraryError(getApiErrorMessage(cause)));
+  }, [user]);
 
   const runSearch = async (q: string) => {
     if (!q.trim()) {
@@ -58,16 +80,71 @@ export default function LibraryPage() {
       // окремі запити до /tracks, /albums, /playlists з ?search= — під ваш реальний query-параметр
       const base = process.env.NEXT_PUBLIC_API_URL;
       const [tracksRes, albumsRes, playlistsRes] = await Promise.all([
-        fetch(`${base}/tracks?search=${encodeURIComponent(q)}`),
-        fetch(`${base}/albums?search=${encodeURIComponent(q)}`),
-        fetch(`${base}/playlists?search=${encodeURIComponent(q)}`),
+        fetch(`${base}/api/tracks?limit=100`),
+        fetch(`${base}/api/albums?limit=100`),
+        fetch(`${base}/api/playlists?limit=100`),
       ]);
       const [tracks, albums, playlists] = await Promise.all([
         tracksRes.json(),
         albumsRes.json(),
         playlistsRes.json(),
       ]);
-      setResults({ tracks: tracks.data, albums: albums.data, playlists: playlists.data });
+      const term = q.trim().toLocaleLowerCase();
+      const includesTerm = (values: unknown[]) =>
+        values.some((value) => typeof value === "string" && value.toLocaleLowerCase().includes(term));
+      const mappedTracks: Track[] = (tracks.data ?? [])
+        .filter((track: Record<string, unknown>) => {
+          const artist = track.artists as Record<string, unknown> | undefined;
+          const album = track.albums as Record<string, unknown> | undefined;
+          return includesTerm([track.title, artist?.name, album?.title]);
+        })
+        .map((track: Record<string, unknown>) => {
+          const artist = track.artists as Record<string, unknown> | undefined;
+          const album = track.albums as Record<string, unknown> | undefined;
+          return {
+            id: Number(track.id),
+            title: String(track.title),
+            artist: String(artist?.name ?? ""),
+            duration_seconds: Number(track.duration_seconds),
+            cover_url: typeof album?.cover_url === "string" ? album.cover_url : null,
+            audio_url: String(track.audio_url ?? ""),
+            genre: String(track.genre ?? ""),
+            bpm: Number(track.bpm ?? 0),
+          };
+        });
+      const mappedAlbums: Album[] = (albums.data ?? [])
+        .filter((album: Record<string, unknown>) => {
+          const artist = album.artists as Record<string, unknown> | undefined;
+          return includesTerm([album.title, artist?.name]);
+        })
+        .map((album: Record<string, unknown>) => {
+          const artist = album.artists as Record<string, unknown> | undefined;
+          return {
+            id: Number(album.id),
+            title: String(album.title),
+            artist: String(artist?.name ?? ""),
+            cover_url: typeof album.cover_url === "string" ? album.cover_url : null,
+            release_year: Number(album.release_year),
+            type: String(album.type),
+          };
+        });
+      const mappedPlaylists: PlaylistSummary[] = (playlists.data ?? [])
+        .filter((playlist: Record<string, unknown>) => includesTerm([playlist.title]))
+        .map((playlist: Record<string, unknown>) => ({
+          id: Number(playlist.id),
+          userId: Number(playlist.user_id),
+          title: String(playlist.title),
+          description: String(playlist.description ?? ""),
+          cover_url: typeof playlist.cover_url === "string" ? playlist.cover_url : null,
+          is_public: Boolean(playlist.is_public),
+          trackCount: Number(
+            (playlist._count as Record<string, unknown> | undefined)?.playlist_tracks ?? 0,
+          ),
+        }));
+      setResults({ tracks: mappedTracks, albums: mappedAlbums, playlists: mappedPlaylists });
+    } catch (cause: unknown) {
+      setResults({ tracks: [], albums: [], playlists: [] });
+      setLibraryError(getApiErrorMessage(cause));
     } finally {
       setSearching(false);
     }
@@ -102,13 +179,13 @@ export default function LibraryPage() {
     description: string;
     is_public: boolean;
   }) => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/playlists`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/playlists`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify(data),
     });
     const json = await res.json();
-    setMyPlaylists((prev) => [json.data, ...prev]);
+    setMyPlaylists((prev) => [mapPlaylist(json.data), ...prev]);
   };
 
   const isSearchMode = query.trim()?.length > 0;
@@ -144,6 +221,7 @@ export default function LibraryPage() {
       </div>
 
       {/* Пошук */}
+      {libraryError && <p className="mb-4 text-sm text-red-400" role="alert">{libraryError}</p>}
       <div className="relative mb-4">
         <Search
           size={16}
@@ -253,14 +331,14 @@ export default function LibraryPage() {
           )}
 
           {!searching &&
-            visibleAlbums?.length === 0 &&
+            visibleAlbums.length === 0 &&
             visiblePlaylists?.length === 0 &&
             visibleTracks?.length === 0 && (
               <p
                 className="text-sm"
                 style={{ color: "var(--muted-foreground)" }}
               >
-                No results for "{query}"
+                No results for &quot;{query}&quot;
               </p>
             )}
         </div>
@@ -302,7 +380,7 @@ export default function LibraryPage() {
                   className="text-sm"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  You haven't created any playlists yet
+                  You haven&apos;t created any playlists yet
                 </p>
                 <button
                   onClick={() => setModalOpen(true)}

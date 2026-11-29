@@ -70,7 +70,7 @@ export interface RoomQueueType {
   played_at: string | null;
   skipped_at: string | null;
   tracks: TrackType;
-  room_votes: unknown[];
+  room_votes: { user_id: number; vote: "skip" | "keep" }[];
 }
 
 export interface TrackType {

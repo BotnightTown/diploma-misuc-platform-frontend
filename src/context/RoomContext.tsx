@@ -5,19 +5,21 @@ import {
   type Dispatch,
   type RefObject,
   type SetStateAction,
+  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
-
-import type { RoomStateDTO } from "@/types/RoomTypes";
-import { fetchRoom } from "@/lib/api/rooms";
+import type { CreateRoomType, RoomStateDTO } from "@/types/RoomTypes";
+import { fetchRoom, joinRoom, leaveRoom, updateRoom } from "@/lib/api/rooms";
 import { useAuthContext } from "@/context/AuthContext";
 import { useParams } from "next/navigation";
+import { getAccessToken } from "@/lib/api/client";
+import { useRoomSocket, type RoomSocketEvent } from "@/hooks/useRoomSocket";
+import { ActiveRoomQueueContext } from "@/hooks/useActiveRoomQueue";
 
 interface RoomContextType {
-  // accentColor: string;
   room: RoomStateDTO | null;
   loading: boolean;
   formatSessionDuration: (createdAt: string) => string;
@@ -25,229 +27,292 @@ interface RoomContextType {
   isPlaying: boolean;
   elapsed: number;
   progress: number;
+  volume: number;
+  setVolume: Dispatch<SetStateAction<number>>;
   isHost: boolean;
   isModerator: boolean;
-  // currentUserId: number;
-  // isHostOrCoHost: boolean;
-  // userVotedSkip: boolean;
-  // setUserVotedSkip: Dispatch<SetStateAction<boolean>>;
-  // voteSkipCount: number;
-  // setVoteSkipCount: Dispatch<SetStateAction<number>>;
+  canSkipCurrentTrack: boolean;
+  skipCurrentTrack: () => boolean;
+  socketConnected: boolean;
+  socketError: string | null;
+  roomError: string | null;
+  sendChatMessage: (body: string) => boolean;
+  addTrackToQueue: (trackId: number) => boolean;
+  voteTrack: (queueId: number, vote: "skip" | "keep") => boolean;
+  playNext: () => boolean;
+  pausePlayback: () => boolean;
+  resumePlayback: () => boolean;
+  seekPlayback: (positionSeconds: number) => boolean;
+  leaveActiveRoom: () => Promise<void>;
+  updateRoomSettings: (data: Partial<CreateRoomType>) => Promise<void>;
   activeTab: "chat" | "queue";
   setActiveTab: Dispatch<SetStateAction<"chat" | "queue">>;
-  // queueItems: QueueItem[];
-  // voteQueue: (queueId: number, vote: QueueVote) => void;
-  // messages: ChatMessage[];
   chatEndRef: RefObject<HTMLDivElement | null>;
   chatInput: string;
   setChatInput: Dispatch<SetStateAction<string>>;
-  // floatingReactions: FloatingReaction[];
-  // sendReaction: (emoji: string) => void;
-  // playNext: () => void;
-  // pausePlayback: () => void;
-  // resumePlayback: () => void;
 }
 
 const RoomContext = createContext<RoomContextType | null>(null);
 
-export const RoomProvider = ({
-  // roomId: roomIdProp,
-  children,
-}: {
-  // roomId?: number;
-  children: React.ReactNode;
-}) => {
+export const RoomProvider = ({ children }: { children: React.ReactNode }) => {
   const params = useParams<{ roomId?: string }>();
   const roomIdParam = params.roomId;
-  const roomId = roomIdParam ? Number(roomIdParam) : NaN;
+  const parsedRouteRoomId = roomIdParam ? Number(roomIdParam) : null;
+  const routeRoomId =
+    parsedRouteRoomId !== null && Number.isInteger(parsedRouteRoomId) && parsedRouteRoomId > 0
+      ? parsedRouteRoomId
+      : null;
+  const { user, isLoading: authLoading } = useAuthContext();
+  const [activeRoomId, setActiveRoomId] = useState<number | null>(null);
+  const roomId = roomIdParam ? (routeRoomId ?? NaN) : (activeRoomId ?? NaN);
   const isValidRoomId = Number.isInteger(roomId) && roomId > 0;
-  const { user } = useAuthContext();
-  const accentColor = "A2C7F5";
   const [snapshot, setSnapshot] = useState<RoomStateDTO | null>(null);
   const [snapshotRoomId, setSnapshotRoomId] = useState<number | null>(null);
   const currentSnapshot = isValidRoomId && snapshotRoomId === roomId ? snapshot : null;
-  // const listenerCount =
+  const [joinedRoomId, setJoinedRoomId] = useState<number | null>(null);
+  const [roomError, setRoomError] = useState<string | null>(null);
+  const [socketError, setSocketError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"chat" | "queue">("chat");
   const [chatInput, setChatInput] = useState("");
-  // const [userVotedSkip, setUserVotedSkip] = useState(false);
-  // const [voteSkipCount, setVoteSkipCount] = useState(0);
-  // const [floatingReactions, setFloatingReactions] = useState<FloatingReaction[]>([]);
+  const [volume, setVolume] = useState(0.75);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const accentColor = "A2C7F5";
 
-  // const { connected, messages: wsMessages, send } = useRoomSocket(roomId, accessToken);
+  // Ref для збереження поточного roomId, щоб не перевизначати handleRoomEvent
+  const roomIdRef = useRef(roomId);
+  useEffect(() => {
+    roomIdRef.current = roomId;
+  }, [roomId]);
 
   useEffect(() => {
-    if (!isValidRoomId) return;
+    if (routeRoomId !== null) {
+      sessionStorage.setItem("harmoniq_active_room_id", String(routeRoomId));
+      setActiveRoomId(routeRoomId);
+      return;
+    }
+
+    if (!roomIdParam) {
+      const savedRoomId = Number(sessionStorage.getItem("harmoniq_active_room_id"));
+      if (Number.isInteger(savedRoomId) && savedRoomId > 0) {
+        setActiveRoomId(savedRoomId);
+      }
+    }
+  }, [routeRoomId, roomIdParam]);
+
+  useEffect(() => {
+    if (authLoading || user) return;
+    sessionStorage.removeItem("harmoniq_active_room_id");
+    setActiveRoomId(null);
+  }, [authLoading, user]);
+
+  const socketRoomId = joinedRoomId === roomId && isValidRoomId ? roomId : null;
+
+  // Стабільний handleRoomEvent без зайвих залежностей
+  const handleRoomEvent = useCallback((event: RoomSocketEvent) => {
+    const currentRoomId = roomIdRef.current;
+    if (!Number.isInteger(currentRoomId) || currentRoomId <= 0) return;
+
+    if (event.type === "error") {
+      setSocketError(event.payload.message);
+      return;
+    }
+
+    setSocketError(null);
+
+    if (event.type === "chat:message") {
+      setSnapshot((previous) => {
+        if (!previous) return previous;
+        if (previous.messages.some((item) => item.id === event.payload.id)) return previous;
+        return { ...previous, messages: [...previous.messages, event.payload] };
+      });
+      return;
+    }
+
+    if (event.type === "playback:sync") {
+      setSnapshot((previous) =>
+        previous ? { ...previous, playback: event.payload } : previous
+      );
+      return;
+    }
+
+    if (event.type === "room:closed") {
+      setSnapshot((previous) =>
+        previous
+          ? {
+              ...previous,
+              room: { ...previous.room, is_active: false },
+              playback: null,
+            }
+          : previous
+      );
+      return;
+    }
+
+    fetchRoom("", currentRoomId)
+      .then((data) => {
+        setSnapshot(data);
+        setSnapshotRoomId(currentRoomId);
+      })
+      .catch((error: unknown) => {
+        setRoomError(error instanceof Error ? error.message : "Could not refresh this room.");
+      });
+  }, []); // Порожній масив залежностей гарантує збереження WebSocket-з'єднання!
+
+  const {
+    connected: socketConnected,
+    sendChatMessage,
+    addToQueue,
+    voteOnTrack,
+    playNext,
+    pausePlayback,
+    resumePlayback,
+    seekPlayback,
+  } = useRoomSocket(socketRoomId, getAccessToken(), handleRoomEvent);
+
+  useEffect(() => {
+    if (!isValidRoomId || !user) return;
 
     let cancelled = false;
-
-    fetchRoom("", roomId)
+    joinRoom("", roomId)
+      .then(() => {
+        if (cancelled) return null;
+        setJoinedRoomId(roomId);
+        return fetchRoom("", roomId);
+      })
       .then((data) => {
-        if (!cancelled) {
+        if (data && !cancelled) {
           setSnapshot(data);
           setSnapshotRoomId(roomId);
+          setRoomError(null);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!cancelled) {
           setSnapshot(null);
           setSnapshotRoomId(roomId);
+          setRoomError(error instanceof Error ? error.message : "Could not load this room.");
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [roomId, isValidRoomId]);
+  }, [roomId, isValidRoomId, user]);
 
-  const getSessionMinutes = (createdAt: string): number => {
-    console.log("CREATED AT FIRST" + createdAt);
-    const created = new Date(createdAt).getTime();
-    const now = Date.now();
-    const diffMs = Math.max(0, now - created);
-    return Math.floor(diffMs / (1000 * 60));
-  };
-
-  const formatSessionDuration = (createdAt: string): string => {
-    console.log("CREATED AT SECOND" + createdAt);
-    const totalMinutes = getSessionMinutes(createdAt);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    if (hours === 0) return `${minutes}m`;
-    return `${hours}h ${minutes}m`;
-  };
-
-  const currentParticipant = currentSnapshot?.participants.find(
-    (participant) => participant.user_id === user?.id,
-  );
-  const isHost = currentParticipant?.role === "host";
-
-  const isModerator = currentParticipant?.role === "co_host";
-  // const wasConnected = useRef(connected);
-  // useEffect(() => {
-  //   if (connected && !wasConnected.current && accessToken && roomId !== null) {
-  //     fetchRoomState(accessToken, roomId)
-  //       .then(setSnapshot)
-  //       .catch(() => setSnapshot(null));
-  //   }
-  //   wasConnected.current = connected;
-  // }, [connected, roomId, accessToken]);
-
-  // useEffect(() => {
-  //   if (wsMessages.length === 0) return;
-
-  //   const last = wsMessages[wsMessages.length - 1];
-
-  //   if (last.type === "queue:updated" && accessToken && roomId !== null) {
-  //     fetchRoomState(accessToken, roomId)
-  //       .then(setSnapshot)
-  //       .catch(() => setSnapshot(null));
-  //     return;
-  //   }
-
-  //   queueMicrotask(() => {
-  //     setSnapshot((prev) => {
-  //       if (!prev) return prev;
-
-  //       switch (last.type) {
-  //         case "chat:message":
-  //           return { ...prev, messages: [...prev.messages, last.payload] };
-  //         case "participant:joined":
-  //           return { ...prev, participants: [...prev.participants, last.payload] };
-  //         case "participant:left":
-  //           return {
-  //             ...prev,
-  //             participants: prev.participants.filter((participant) => {
-  //               if (!isRecord(participant)) return true;
-  //               return num(participant.user_id, num(participant.id)) !== last.payload.userId;
-  //             }),
-  //           };
-  //         case "queue:track_removed":
-  //           return {
-  //             ...prev,
-  //             queue: prev.queue.filter((queueItem) => {
-  //               if (!isRecord(queueItem)) return true;
-  //               return num(queueItem.id) !== last.payload.queueId;
-  //             }),
-  //           };
-  //         case "playback:sync":
-  //           return { ...prev, playback: last.payload as RoomStateDTO["playback"] };
-  //         case "room:closed":
-  //           return { ...prev, room: { ...prev.room, is_active: false } };
-  //         default:
-  //           return prev;
-  //       }
-  //     });
-  //   });
-  // }, [wsMessages, accessToken, roomId]);
-
+  const playback = currentSnapshot?.playback;
   const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const playback = currentSnapshot?.playback;
 
+  useEffect(() => {
     if (!playback || playback.isPaused || !playback.startedAt) {
-      queueMicrotask(() => setElapsed(playback?.pausedPosition ?? 0));
+      setElapsed(playback?.pausedPosition ?? 0);
       return;
     }
 
     const tick = () => setElapsed(Math.max(0, (Date.now() - playback.startedAt!) / 1000));
     tick();
     const interval = window.setInterval(tick, 250);
-
     return () => window.clearInterval(interval);
-  }, [currentSnapshot?.playback]);
+  }, [playback?.isPaused, playback?.startedAt, playback?.pausedPosition]);
 
-  // const queueItems = room.queue;
-  const isPlaying = !!currentSnapshot?.playback?.trackId && !currentSnapshot.playback.isPaused;
-  const progress = currentSnapshot?.playback?.track
-    ? Math.min(1, elapsed / currentSnapshot.playback.track.duration_seconds)
-    : 0;
-  // const isHostOrCoHost = room.members.some(
-  //   (member: any) => member.id === String(currentUserId) && (member.isHost || member.isModerator),
-  // );
-  // const messages = useMemo(
-  //   () => list(snapshot?.messages).map((message, index) => toChatMessage(message, index)),
-  //   [snapshot?.messages],
-  // );
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [currentSnapshot?.messages?.length]);
 
-  // const voteQueue = (queueId: number, vote: QueueVote) => {
-  //   const normalizedVote = vote === 1 ? "keep" : vote === -1 ? "skip" : vote;
-  //   send("queue:vote", { queue_id: queueId, vote: normalizedVote });
-  // };
+  const currentParticipant = currentSnapshot?.participants.find(
+    (participant) => participant.user_id === user?.id
+  );
+  const isHost = currentParticipant?.role === "host";
+  const isModerator = currentParticipant?.role === "co_host";
+  const isPlaying = !!playback?.trackId && !playback.isPaused;
+  const canSkipCurrentTrack =
+    !!playback?.queueId &&
+    currentSnapshot?.room.skip_mode !== "auto" &&
+    (isHost || currentSnapshot?.room.skip_mode === "vote");
+
+  const skipCurrentTrack = () => {
+    if (!playback?.queueId || !currentSnapshot) return false;
+    if (isHost) return playNext();
+    if (currentSnapshot.room.skip_mode === "vote") {
+      return voteOnTrack(playback.queueId, "skip");
+    }
+    return false;
+  };
+
+  const progress = playback?.track ? Math.min(1, elapsed / playback.track.duration_seconds) : 0;
+
+  const formatSessionDuration = (createdAt: string) => {
+    const elapsedMinutes = Math.floor(
+      Math.max(0, Date.now() - new Date(createdAt).getTime()) / 60_000
+    );
+    const hours = Math.floor(elapsedMinutes / 60);
+    const minutes = elapsedMinutes % 60;
+    return hours === 0 ? `${minutes}m` : `${hours}h ${minutes}m`;
+  };
+
+  const leaveActiveRoom = async () => {
+    if (!isValidRoomId) return;
+    await leaveRoom("", roomId);
+    setJoinedRoomId(null);
+    setSnapshot(null);
+    setSnapshotRoomId(null);
+    setActiveRoomId(null);
+    sessionStorage.removeItem("harmoniq_active_room_id");
+  };
+
+  const updateRoomSettings = async (data: Partial<CreateRoomType>) => {
+    if (!isValidRoomId) return;
+    await updateRoom("", roomId, data);
+    const refreshedRoom = await fetchRoom("", roomId);
+    setSnapshot(refreshedRoom);
+    setSnapshotRoomId(roomId);
+  };
 
   const value: RoomContextType = {
-    // accentColor: room.accentColor,
     room: currentSnapshot,
-    loading: isValidRoomId && snapshotRoomId !== roomId,
+    loading: isValidRoomId && (snapshotRoomId !== roomId || joinedRoomId !== roomId),
     formatSessionDuration,
     accentColor,
     isPlaying,
     elapsed,
     progress,
+    volume,
+    setVolume,
     isHost,
     isModerator,
-    // currentUserId,
-    // isHostOrCoHost,
-    // userVotedSkip,
-    // setUserVotedSkip,
-    // voteSkipCount,
-    // setVoteSkipCount,
+    canSkipCurrentTrack,
+    skipCurrentTrack,
+    socketConnected,
+    socketError,
+    roomError,
+    sendChatMessage,
+    addTrackToQueue: addToQueue,
+    voteTrack: voteOnTrack,
+    playNext,
+    pausePlayback,
+    resumePlayback,
+    seekPlayback,
+    leaveActiveRoom,
+    updateRoomSettings,
     activeTab,
     setActiveTab,
-    // queueItems,
-    // voteQueue,
-    // messages,
     chatEndRef,
     chatInput,
     setChatInput,
-    // floatingReactions,
-    // sendReaction,
-    // playNext: () => send("playback:play_next", {}),
-    // pausePlayback: () => send("playback:pause", {}),
-    // resumePlayback: () => send("playback:resume", {}),
   };
 
-  return <RoomContext.Provider value={value}>{children}</RoomContext.Provider>;
+  return (
+    <RoomContext.Provider value={value}>
+      <ActiveRoomQueueContext.Provider
+        value={{
+          activeRoomId: socketRoomId,
+          activeRoomTitle: currentSnapshot?.room.title ?? null,
+          addToQueue,
+        }}
+      >
+        {children}
+      </ActiveRoomQueueContext.Provider>
+    </RoomContext.Provider>
+  );
 };
 
 export const useRoomContext = () => {

@@ -19,7 +19,7 @@ interface PlaylistsResponse {
 
 export function useProfile(userId: number, playlistId?: number, otherUserId?: number) {
   const result = useApiQuery(
-    userId,
+    `${userId}:${playlistId ?? ""}:${otherUserId ?? ""}`,
     async () => {
       const profile = await usersApi.getById(userId);
       const [playlists, followedArtists, followersCount, followingCount, relationship] =

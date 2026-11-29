@@ -3,6 +3,8 @@ import { Heart, MessageSquare, Radio, Trash2, UserPlus, Users } from "lucide-rea
 
 const ICON_MAP = {
   room_invite: { icon: Radio, color: "#21CDC3", bg: "rgba(33,205,195,0.15)" },
+  friend_joined: { icon: Users, color: "#22C55E", bg: "rgba(34,197,94,0.15)" },
+  liked_track: { icon: Heart, color: "#FF4D8D", bg: "rgba(255,77,141,0.15)" },
   friend_request: { icon: UserPlus, color: "#FF4D8D", bg: "rgba(255,77,141,0.15)" },
   mention: { icon: MessageSquare, color: "#F59E0B", bg: "rgba(245,158,11,0.15)" },
   reaction: { icon: Heart, color: "#FF4D8D", bg: "rgba(255,77,141,0.15)" },
@@ -31,6 +33,15 @@ const NotificationCard = (notification: Notification) => {
     <div
       key={notification.id}
       className="flex items-start gap-4 p-4 rounded-xl group transition-all"
+      role="button"
+      tabIndex={0}
+      onClick={() => markRead(String(notification.id))}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          markRead(String(notification.id));
+        }
+      }}
       style={{
         background: notification.read ? "var(--card)" : "rgba(33,205,195,0.07)",
         border: notification.read ? "1px solid var(--border)" : "1px solid rgba(33,205,195,0.2)",
@@ -75,38 +86,6 @@ const NotificationCard = (notification: Notification) => {
         >
           {timeAgo(notification.minutesAgo)}
         </div>
-        {notification.type === "room_invite" && (
-          <div className="flex gap-2 mt-3">
-            <button
-              className="px-3 py-1 rounded-full text-xs font-semibold text-white cursor-pointer"
-              style={{ background: "var(--primary)" }}
-            >
-              Join Room
-            </button>
-            <button
-              className="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
-              style={{ background: "var(--secondary)", color: "var(--muted-foreground)" }}
-            >
-              Decline
-            </button>
-          </div>
-        )}
-        {notification.type === "friend_request" && (
-          <div className="flex gap-2 mt-3">
-            <button
-              className="px-3 py-1 rounded-full text-xs font-semibold text-white cursor-pointer"
-              style={{ background: "#FF4D8D" }}
-            >
-              Accept
-            </button>
-            <button
-              className="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer"
-              style={{ background: "var(--secondary)", color: "var(--muted-foreground)" }}
-            >
-              Ignore
-            </button>
-          </div>
-        )}
       </div>
       <div className="flex flex-col items-end gap-2 shrink-0">
         {!notification.read && (

@@ -24,6 +24,13 @@ const SearchBar = () => {
         className="flex-1 bg-transparent text-sm text-white outline-none"
       />
       <button
+        type="button"
+        onClick={() =>
+          document.getElementById("room-filters")?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          })
+        }
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer"
         style={{ background: "rgba(33,205,195,0.15)", color: "#21CDC3" }}
       >

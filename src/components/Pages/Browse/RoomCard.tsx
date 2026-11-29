@@ -1,12 +1,33 @@
-import { Room, TRACKS } from "@/data/mockData";
+import { Room } from "@/context/SearchContext";
+import { joinRoom } from "@/lib/api/rooms";
+import { getAccessToken } from "@/lib/api/client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Users, Lock } from "lucide-react";
+import { getRoomCoverPreset } from "@/data/roomCovers";
 
 const RoomCard = ({ room }: { room: Room }) => {
-  const track = room.currentTrackId ? TRACKS[room.currentTrackId] : null;
-  const host = room.participants.find((p) => p.role === "host");
-  const capacity = room.maxCapacity;
-  const pct = Math.round((room.listenerCount / capacity) * 100);
-  const full = room.listenerCount >= capacity;
+  const router = useRouter();
+  const [joining, setJoining] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const listenerCount = room._count.room_participants;
+  const capacity = room.max_participants;
+  const pct = Math.min(100, Math.round((listenerCount / capacity) * 100));
+  const full = listenerCount >= capacity;
+  const coverPreset = getRoomCoverPreset(room.cover_preset);
+
+  const handleJoin = async () => {
+    setJoining(true);
+    setError(null);
+    try {
+      await joinRoom(getAccessToken() ?? "", room.id);
+      router.push(`/room/${room.id}`);
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? cause.message : "Could not join this room.");
+    } finally {
+      setJoining(false);
+    }
+  };
 
   return (
     <div
@@ -15,6 +36,16 @@ const RoomCard = ({ room }: { room: Room }) => {
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-4">
+        <div
+          aria-hidden="true"
+          className="h-14 w-14 shrink-0 rounded-xl bg-cover bg-center"
+          style={{
+            background: coverPreset.value,
+            ...(room.cover_url && room.cover_url !== "default_room_cover.png"
+              ? { backgroundImage: `url("${room.cover_url}")` }
+              : {}),
+          }}
+        />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             {/* Live dot */}
@@ -28,7 +59,7 @@ const RoomCard = ({ room }: { room: Room }) => {
             >
               {room.title}
             </h3>
-            {!room.isPublic && (
+            {!room.is_public && (
               <Lock
                 size={12}
                 style={{ color: "var(--muted-foreground)" }}
@@ -45,50 +76,53 @@ const RoomCard = ({ room }: { room: Room }) => {
         </div>
 
         <button
-          disabled={full}
+          type="button"
+          onClick={handleJoin}
+          disabled={full || joining}
           className="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           style={{
             background: full ? "var(--secondary)" : "var(--primary)",
             color: full ? "var(--muted-foreground)" : "white",
           }}
         >
-          {full ? "Full" : "Join"}
+          {full ? "Full" : joining ? "Joining…" : "Join"}
         </button>
       </div>
 
-      {/* Now playing */}
-      {track && (
+      {error && (
+        <p
+          className="text-xs text-red-400"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+
+      {room.genres.length > 0 && (
         <div
           className="flex items-center gap-2 text-sm"
           style={{ color: "var(--muted-foreground)" }}
         >
-          <span
-            className="text-[10px] font-bold tracking-widest uppercase"
-            style={{ color: "var(--muted-foreground)" }}
-          >
-            Now playing
-          </span>
-          <span className="text-white font-medium truncate">{track.title}</span>
-          <span>·</span>
-          <span className="truncate">{track.artist}</span>
+          <span className="text-[10px] font-bold tracking-widest uppercase">Genres</span>
+          <span className="truncate">{room.genres.join(" · ")}</span>
         </div>
       )}
 
       {/* Bottom row: host + capacity */}
       <div className="flex items-center justify-between gap-4">
         {/* Host */}
-        {host && (
+        {room.users && (
           <div className="flex items-center gap-2">
             <img
-              src={host.avatar}
-              alt={host.username}
+              src={room.users.avatar_url}
+              alt={room.users.username}
               className="w-6 h-6 rounded-full object-cover"
             />
             <span
               className="text-xs"
               style={{ color: "var(--muted-foreground)" }}
             >
-              Hosted by <span className="text-white font-medium">{host.username}</span>
+              Hosted by <span className="text-white font-medium">{room.users.username}</span>
             </span>
           </div>
         )}
@@ -103,7 +137,7 @@ const RoomCard = ({ room }: { room: Room }) => {
             className="text-xs tabular-nums"
             style={{ color: full ? "#EF4444" : "var(--muted-foreground)" }}
           >
-            {room.listenerCount} / {capacity}
+            {listenerCount} / {capacity}
           </span>
           {/* Capacity bar */}
           <div
